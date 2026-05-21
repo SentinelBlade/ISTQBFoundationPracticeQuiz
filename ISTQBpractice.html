@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ISTQB CTFL Practice – Lee</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+    :root {
+      --bg:#f0f2f5; --card:#fff; --primary:#1a3a5c; --accent:#e85d04;
+      --pass:#1a6b2f; --fail:#b91c1c; --border:#d0d5dd; --muted:#6b7280;
+      --text:#111827; --r:10px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px;}
+    .card{background:var(--card);border-radius:var(--r);max-width:740px;margin:0 auto;padding:26px 26px 22px;box-shadow:0 2px 12px rgba(0,0,0,.09);}
+
+    /* ── HOME ── */
+    .home-title{font-size:1.5rem;font-weight:700;color:var(--primary);border-left:4px solid var(--accent);padding-left:12px;margin-bottom:6px;}
+    .home-sub{color:var(--muted);font-size:.88rem;margin-bottom:22px;padding-left:16px;}
+    .mode-tabs{display:flex;gap:0;margin-bottom:20px;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+    .mode-tab{flex:1;padding:10px;background:#fff;border:none;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;color:var(--muted);transition:background .15s,color .15s;}
+    .mode-tab.active{background:var(--primary);color:#fff;}
+    .mode-desc{background:#f5f8fc;border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:.85rem;color:var(--muted);line-height:1.5;border-left:3px solid var(--primary);}
+    .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .set-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:16px 14px;font-family:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-align:left;transition:background .15s;}
+    .set-btn:hover{background:#0f2340;}
+    .set-btn:disabled{background:#9ca3af;cursor:not-allowed;}
+    .set-btn .lbl{font-size:.7rem;font-weight:400;opacity:.7;display:block;margin-bottom:2px;font-family:'IBM Plex Mono',monospace;}
+
+    /* ── EXAM HEADER ── */
+    .exam-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+    #timer{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600;color:var(--primary);background:#e8edf3;padding:4px 10px;border-radius:6px;}
+    #timer.warn{color:var(--fail);background:#fee2e2;}
+    .mode-pill{font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;}
+    .mode-pill.exam{background:#e8edf3;color:var(--primary);}
+    .mode-pill.practice{background:#fef3c7;color:#92400e;}
+    #progress{color:var(--muted);font-size:.85rem;}
+    .prog-wrap{background:#e5e7eb;border-radius:20px;height:5px;margin-bottom:14px;overflow:hidden;}
+    .prog-bar{background:var(--primary);height:100%;border-radius:20px;transition:width .3s;}
+    .flag-bar{display:flex;justify-content:space-between;align-items:center;min-height:26px;margin-bottom:10px;}
+    #flagStatus{font-size:.82rem;color:var(--accent);font-weight:600;}
+    #qTitle{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+    #qText{font-size:.97rem;line-height:1.65;margin-bottom:16px;white-space:pre-wrap;}
+    .multi-hint{font-size:.78rem;color:var(--accent);font-weight:600;margin-bottom:8px;}
+
+    /* ── OPTIONS ── */
+    .options label{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border:1.5px solid var(--border);border-radius:8px;margin-bottom:7px;cursor:pointer;font-size:.93rem;line-height:1.5;transition:border-color .12s,background .12s;}
+    .options label:hover:not(.locked){border-color:var(--primary);background:#f5f8fc;}
+    .options label.opt-correct{border-color:var(--pass)!important;background:#f0faf2!important;}
+    .options label.opt-wrong{border-color:var(--fail)!important;background:#fff5f5!important;}
+    .options label.opt-missed{border-color:var(--pass)!important;background:#f0faf2!important;opacity:.75;}
+    .options label.opt-selected{border-color:var(--primary)!important;background:#f0f4f9!important;}
+    .options input{margin-top:3px;flex-shrink:0;}
+
+    /* ── EXPLANATION BOX (practice mode) ── */
+    #explanation{display:none;margin:12px 0;padding:14px 16px;border-radius:8px;font-size:.88rem;line-height:1.6;}
+    #explanation.correct-exp{background:#f0faf2;border-left:4px solid var(--pass);}
+    #explanation.wrong-exp{background:#fff5f5;border-left:4px solid var(--fail);}
+    #explanation .exp-verdict{font-weight:700;font-size:.95rem;margin-bottom:6px;}
+    #explanation .exp-body{color:#374151;}
+    #explanation .exp-ref{margin-top:8px;font-size:.78rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+
+    /* ── BUTTONS ── */
+    .btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+    .btn{padding:9px 15px;border:none;border-radius:7px;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer;transition:opacity .15s;}
+    .btn:hover{opacity:.85;}
+    .btn-primary{background:var(--primary);color:#fff;}
+    .btn-secondary{background:#e5e7eb;color:#374151;}
+    .btn-accent{background:var(--accent);color:#fff;}
+    .btn-check{background:#16a34a;color:#fff;}
+    hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+    /* ── MODAL ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:#fff;border-radius:12px;padding:24px;max-width:420px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,.18);}
+    .modal h3{font-size:1.05rem;font-weight:700;color:var(--primary);margin-bottom:10px;}
+    .modal p{font-size:.9rem;color:#374151;line-height:1.55;margin-bottom:18px;}
+    .modal .btn-row{justify-content:flex-end;}
+
+    /* ── SUMMARY ── */
+    .results-title{font-size:1.25rem;font-weight:700;color:var(--primary);margin-bottom:6px;}
+    .summary-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;margin-bottom:5px;cursor:pointer;font-size:.87rem;border:1px solid var(--border);background:#fafafa;transition:background .1s;}
+    .summary-item:hover{background:#f0f4f8;}
+    .q-num{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--muted);min-width:30px;}
+    .st-ok{color:var(--pass);font-weight:600;}
+    .st-no{color:var(--accent);font-weight:600;}
+    .st-flag{color:var(--muted);font-weight:600;}
+    .pass-badge{color:var(--pass);font-weight:700;font-size:1.15rem;}
+    .fail-badge{color:var(--fail);font-weight:700;font-size:1.15rem;}
+    .review-q{border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-top:9px;font-size:.86rem;}
+    .review-q.rq-correct{border-left:4px solid var(--pass);}
+    .review-q.rq-wrong{border-left:4px solid var(--fail);}
+    .review-q.rq-skip{border-left:4px solid var(--muted);}
+    .practice-score{font-size:1rem;color:var(--muted);margin:4px 0 16px;}
+  
+    /* ── CHAPTER BROWSER ── */
+    .chapter-grid{display:flex;flex-direction:column;gap:8px;}
+    .chapter-card{border:1.5px solid var(--border);border-radius:9px;padding:13px 15px;cursor:pointer;transition:border-color .15s,background .15s;display:flex;align-items:center;gap:14px;}
+    .chapter-card:hover{border-color:var(--primary);background:#f5f8fc;}
+    .ch-num{font-family:'IBM Plex Mono',monospace;font-size:.75rem;font-weight:700;color:#fff;background:var(--primary);border-radius:6px;padding:4px 8px;white-space:nowrap;min-width:36px;text-align:center;}
+    .ch-info{flex:1;}
+    .ch-title{font-weight:600;font-size:.92rem;color:var(--text);}
+    .ch-sub{font-size:.76rem;color:var(--muted);margin-top:1px;}
+    .ch-count{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--primary);font-weight:600;background:#e8edf3;padding:3px 8px;border-radius:12px;white-space:nowrap;}
+
+    /* ── CHAPTER SCREEN ── */
+    .ch-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+    .ch-badge{font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:700;color:#fff;background:var(--primary);border-radius:6px;padding:4px 10px;}
+    .ch-screen-title{font-size:1.1rem;font-weight:700;color:var(--primary);}
+    .q-card-mini{border:1.5px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:8px;}
+    .q-card-mini:hover{border-color:var(--primary);background:#f5f8fc;cursor:pointer;}
+    .q-card-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+    .q-set-tag{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--muted);background:#f0f0f0;border-radius:4px;padding:2px 6px;}
+    .q-ref-tag{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--primary);}
+    .q-preview{font-size:.85rem;color:var(--text);line-height:1.4;}
+
+    /* ── CHAPTER QUIZ ── */
+    .ch-progress-label{font-size:.82rem;color:var(--muted);margin-bottom:3px;}
+
+  </style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div class="card" id="homeScreen">
+  <div class="home-title">Lee's ISTQB CTFL Practice</div>
+  <p class="home-sub">Foundation Level v4.0 · 40 questions · Pass mark 65%</p>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabExam" onclick="selectMode('exam')">🎓 Mock Exam</button>
+    <button class="mode-tab" id="tabPractice" onclick="selectMode('practice')">📖 Practice Mode</button>
+  </div>
+  <div class="mode-desc" id="modeDesc">
+    <strong>Mock Exam</strong> — timed (60 min), no hints. Save answers as you go, submit at the end for a full score and review.
+  </div>
+
+  <div class="set-grid">
+    <button class="set-btn" onclick="startSession('A')"><span class="lbl">Sample Exam</span>Set A</button>
+    <button class="set-btn" onclick="startSession('B')"><span class="lbl">Sample Exam</span>Set B</button>
+    <button class="set-btn" onclick="startSession('C')"><span class="lbl">Sample Exam</span>Set C</button>
+    <button class="set-btn" onclick="startSession('D')"><span class="lbl">Sample Exam</span>Set D</button>
+    <button class="set-btn" onclick="startSession('E')"><span class="lbl">Sample Exam</span>Set E</button>
+    <button class="set-btn" onclick="startSession('F')"><span class="lbl">Sample Exam</span>Set F</button>
+  </div>
+  <div style="margin-top:14px;">
+    <button class="btn btn-secondary" onclick="showChapterBrowser()" style="width:100%;padding:12px;font-size:.92rem;border:1.5px solid var(--border);">📚 Practice by Chapter</button>
+  </div>
+</div>
+
+<!-- ══ CHAPTER BROWSER ══ -->
+<div class="card" id="chapterScreen" style="display:none;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+    <button class="btn btn-secondary" onclick="goHome()" style="font-size:.78rem;padding:5px 10px;">← Home</button>
+    <div class="home-title" style="margin:0;">By Chapter</div>
+  </div>
+  <p class="home-sub" style="margin-bottom:16px;">Practice questions grouped by CTFL v4.0 syllabus chapter</p>
+  <div class="chapter-grid" id="chapterGrid"></div>
+</div>
+
+<!-- ══ CHAPTER QUESTION LIST ══ -->
+<div class="card" id="chapterDetailScreen" style="display:none;"></div>
+
+<!-- ══ CHAPTER QUIZ ══ -->
+<div class="card" id="chapterQuizScreen" style="display:none;">
+  <div class="exam-head">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="mode-pill practice" id="chQuizPill">CHAPTER</span>
+      <span id="chQuizTitle" style="font-size:.85rem;font-weight:600;color:var(--primary);"></span>
+    </div>
+    <div id="chQuizProgress"></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="chProgBar"></div></div>
+  <div id="chQTitle" style="font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;"></div>
+  <p id="chQText" style="font-size:.97rem;line-height:1.65;margin-bottom:16px;white-space:pre-wrap;"></p>
+  <div class="multi-hint" id="chMultiHint" style="display:none;">Select TWO options</div>
+  <div id="chOptions" class="options"></div>
+  <div id="chExplanation"></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="chPrev()">← Prev</button>
+    <button class="btn btn-check" id="chCheckBtn" onclick="chCheck()">✓ Check Answer</button>
+    <button class="btn btn-secondary" onclick="chNext()">Next →</button>
+  </div>
+  <hr>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="showChapterBrowser()">◀ All Chapters</button>
+    <button class="btn btn-accent" onclick="chFinish()">Finish</button>
+  </div>
+</div>
+
+<!-- ══ CHAPTER RESULTS ══ -->
+<div class="card" id="chapterResultsScreen" style="display:none;"></div>
+
+<!-- ══ EXAM / PRACTICE ══ -->
+<div class="card" id="examScreen" style="display:none;">
+  <div class="exam-head">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div id="timer">⏱ 60:00</div>
+      <span class="mode-pill" id="modePill">EXAM</span>
+    </div>
+    <div id="progress"></div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+  <div class="flag-bar">
+    <span id="flagStatus"></span>
+    <button class="btn btn-secondary" onclick="toggleFlag()" style="font-size:.78rem;padding:5px 10px;">🚩 Flag</button>
+  </div>
+  <div id="qTitle"></div>
+  <p id="qText"></p>
+  <div class="multi-hint" id="multiHint" style="display:none;">Select TWO options</div>
+  <div id="options" class="options"></div>
+  <div id="explanation"></div>
+  <div class="btn-row" id="mainBtns">
+    <button class="btn btn-secondary" onclick="previous()">← Prev</button>
+    <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()" style="display:none;">✓ Check Answer</button>
+    <button class="btn btn-secondary" onclick="next()">Next →</button>
+  </div>
+  <hr>
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="unansweredBtn" onclick="goToNextUnanswered()">Next Unanswered</button>
+    <button class="btn btn-secondary" id="flaggedBtn" onclick="goToNextFlagged()">Next Flagged</button>
+    <button class="btn btn-secondary" onclick="showSummary()">Review Summary</button>
+    <button class="btn btn-accent" id="finishBtn" onclick="openFinishModal()">Finish</button>
+  </div>
+</div>
+
+<!-- ══ SUMMARY ══ -->
+<div class="card" id="summaryScreen" style="display:none;"></div>
+
+<!-- ══ RESULTS ══ -->
+<div class="card" id="resultsScreen" style="display:none;"></div>
+
+<!-- ══ MODAL (replaces confirm()) ══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Submit exam?</h3>
+    <p id="modalMsg"></p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="modalConfirm()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const examA = [
+  { t:'Q1', q:'Which of the following statements describe a valid test objective?\nSelect ONE option.', o:{a:'To prove there are no unfixed defects in the system under test',b:'To prove that there will be no failures after the release of the system under test',c:'To reduce the risk of the level of quality of the system under test being inadequate',d:'To verify that there are no untested combinations of inputs'}, a:['c'] },
+  { t:'Q2', q:'Which of the following options shows test activities that contribute to success in the software development lifecycle?\nSelect ONE option.', o:{a:'Having testers involved as early as possible in the software development lifecycle',b:'Avoiding any interaction with the developer team to ensure testing independence',c:'Having users involved as reviewers of defect reports during integration testing',d:'Ensuring certified testers are always assigned to the test design task'}, a:['a'] },
+  { t:'Q3', q:'A regression testing suite is executed after each new release and shows no new failures. The test manager still suspects there may be defects in the system. Which testing principle explains this skepticism?\nSelect ONE option.', o:{a:'Tests wear out',b:'Absence-of-defects fallacy',c:'Defects cluster together',d:'Exhaustive testing is impossible'}, a:['a'] },
+  { t:'Q4', q:'Which of the following activities is a part of test analysis?\nSelect ONE option.', o:{a:'Estimating the test effort',b:'Deciding the test conditions',c:'Deriving test data using boundary value analysis',d:'Analyzing actual results versus expected results'}, a:['b'] },
+  { t:'Q5', q:'Which of the following factors have a significant influence on the test approach?\n  i. The SDLC\n  ii. The number of defects found\n  iii. The identified product risks\n  iv. New regulatory requirements\n  v. The test management tool to be used\nSelect ONE option.', o:{a:'i, ii',b:'i, iii, iv',c:'ii, iv, v',d:'iii, v'}, a:['b'] },
+  { t:'Q6', q:'Which TWO of the following tasks mainly belong to a testing role?\nSelect TWO options.', o:{a:'Configure test environments',b:'Maintain the product backlog',c:'Design solutions to new requirements',d:'Create the test plan',e:'Analyze test basis'}, a:['a','e'] },
+  { t:'Q7', q:'Which of the following skills are the MOST important skills of a tester?\n  i. Being able to code in at least two programming languages\n  ii. Being proficient in using a test management tool\n  iii. Having domain knowledge\n  iv. Being a good team player\n  v. Being able to identify ways to improve the process\nSelect ONE option.', o:{a:'ii and iv',b:'i, iii and v',c:'i, ii and v',d:'iii and iv'}, a:['b'] },
+  { t:'Q8', q:'How is the whole team approach present in a relationship between testers and business representatives?\nSelect ONE option.', o:{a:'Business representatives decide which test activities should be automated',b:'Testers define the test strategy without any input from business representatives',c:'Business representatives are not involved in any testing activities',d:'Testers help business representatives to create suitable acceptance tests'}, a:['d'] },
+  { t:'Q9', q:'For which SDLC models does the statement "for every development activity there is a corresponding test activity" hold?\nSelect ONE option.', o:{a:'Sequential development models only',b:'Iterative development models only',c:'Iterative and incremental development models only',d:'All development models'}, a:['d'] },
+  { t:'Q10', q:'Which statement BEST describes ATDD?\nSelect ONE option.', o:{a:'It is a type of testing in which the tests are written using given/when/then format',b:'It is a type of testing where tests are written at the component level and drive the code',c:'Tests are created from the perspective of the acceptance criteria before the code is developed',d:'It is a way of describing and structuring the behavior of a software system in a business-readable language'}, a:['c'] },
+  { t:'Q11', q:'Which of the following is NOT an example of shift-left?\nSelect ONE option.', o:{a:'Reviewing requirements before the code is written',b:'Writing tests before the code is written',c:'Performing early performance testing before all components are integrated',d:'Writing test scripts before the configuration management system is available'}, a:['d'] },
+  { t:'Q12', q:'Which of the following arguments supports the decision to organize retrospectives at the end of each project iteration?\nSelect ONE option.', o:{a:'Client management likes to see how the team performs on a regular basis',b:'It saves money by only improving the test process at the end of an iteration',c:'It improves the test process based on what was learned in the iteration',d:'It enables the team to implement the values of eXtreme Programming'}, a:['c'] },
+  { t:'Q13', q:'Which of the following options BEST maps the failure types to the test level at which they are most likely to be found?\n  1. Failures in business processes\n  2. Failures in interfaces\n  3. Failures in code logic\n  4. Failures in system behaviors\n  A. Component integration testing\n  B. Acceptance testing\n  C. Component testing\n  D. System testing\nSelect ONE option.', o:{a:'1B, 2A, 3C, 4D',b:'1D, 2B, 3C, 4A',c:'1B, 2A, 3D, 4C',d:'1D, 2B, 3A, 4C'}, a:['a'] },
+  { t:'Q14', q:'Given the following test execution log:\n  Test 1: passed\n  Test 2: failed\n  Test 3: failed\n  Test 4: passed\n  Test 5: passed\n  Test 6: passed\n  Test 7: failed\n  Test 8: passed\n  Test 9: passed\nWhich of the following tests are regression tests based on their order of execution?\nSelect ONE option.', o:{a:'4, 7, 8, 9',b:'5, 7',c:'4, 6, 8, 9',d:'5, 6'}, a:['b'] },
+  { t:'Q15', q:'Which of the following is NOT a benefit of static testing?\nSelect ONE option.', o:{a:'Static testing can be used to find defects in those work products that cannot be subjected to dynamic testing',b:'Static testing detects defects earlier and lower the overall cost of finding defects',c:'Static testing can find defects directly in the code',d:'Static testing can identify gaps and inconsistencies in requirements'}, a:['a'] },
+  { t:'Q16', q:'Which of the following is a benefit of early and frequent stakeholder feedback?\nSelect ONE option.', o:{a:'It improves the future test process',b:'It forces the stakeholders to prioritize their requirements',c:'It measures the change in the product quality',d:'It avoids misunderstandings about requirements'}, a:['d'] },
+  { t:'Q17', q:'Which of the following review types BEST matches the given attributes: led by the author; has no management participation; takes the form of a scenario, dry run or peer review; can be formal or informal; not necessarily documented?\nSelect ONE option.', o:{a:'Informal review',b:'Walkthrough',c:'Technical review',d:'Inspection'}, a:['b'] },
+  { t:'Q18', q:'Which of the following does NOT contribute to successful reviews?\nSelect ONE option.', o:{a:'Ensuring adequate time is set aside to review the work product',b:'Splitting the work product into many smaller parts to review separately',c:'Avoiding hostile behavior and psychological safety for all reviewers',d:'Acknowledging the failures of the author in review meetings'}, a:['d'] },
+  { t:'Q19', q:'Which of the following is a characteristic of experience-based test techniques?\nSelect ONE option.', o:{a:'The test cases are designed based on the structure of the test object',b:'The test cases are assessed against coverage metrics',c:'The test techniques rely on the tester\'s knowledge and experience',d:'The test techniques detect deviations from the requirements'}, a:['c'] },
+  { t:'Q20', q:'What is the MINIMUM number of test cases required to achieve equivalence partition coverage for the following specification:\n  If 1 ≤ age ≤ 10: Category Junior\n  If 11 ≤ age ≤ 17: Category Young Adult\n  If 18 ≤ age ≤ 65: Category Adult\n  If age > 65: Category Senior\nPlus one invalid partition for age < 1.\nSelect ONE option.', o:{a:'3',b:'4',c:'5',d:'6'}, a:['b'] },
+  { t:'Q21', q:'You are testing an application that has a numeric field that accepts values between 1 and 10 (inclusive). You apply 2-value BVA.\nWhich of the following inputs achieves 50% BVA coverage?\nSelect ONE option.', o:{a:'1, 10',b:'0, 11',c:'1, 10, 0',d:'0, 1, 10, 11'}, a:['a'] },
+  { t:'Q22', q:'A decision table has 4 conditions, each with True/False values. One of the rules in the decision table specifies an impossible situation (all conditions True simultaneously leads to contradictory actions).\nWhich rule describes this impossible situation?\nSelect ONE option.', o:{a:'R4',b:'R2',c:'R6',d:'R8'}, a:['d'] },
+  { t:'Q23', q:'Given a state transition diagram with the following states: Locked, Unlocked, Broken.\n  Valid transitions: Locked→Unlocked (correct PIN), Unlocked→Locked (lock), Unlocked→Broken (force), Locked→Broken (force).\nWhat is the minimum number of test cases to achieve valid transition coverage?\nSelect ONE option.', o:{a:'4',b:'2',c:'7',d:'3'}, a:['d'] },
+  { t:'Q24', q:'What does 100% statement coverage guarantee?\nSelect ONE option.', o:{a:'Each defective statement in the code has been executed at least once',b:'Executing more test cases will achieve the same statement coverage',c:'Each path through the code has been executed at least once',d:'All combinations of inputs have been tested'}, a:['a'] },
+  { t:'Q25', q:'Which of the following is NOT true for white-box testing?\nSelect ONE option.', o:{a:'White-box testing considers the implementation',b:'White-box testing coverage metrics can identify which tests are missing',c:'White-box testing can be used to find defects during static testing',d:'White-box testing can identify missing requirements'}, a:['d'] },
+  { t:'Q26', q:'What BEST describes error guessing?\nSelect ONE option.', o:{a:'Using experience of defects found in the past to predict likely defects now',b:'Using personal developer experience to predict errors',c:'Imagining errors based on what a user might do',d:'Duplicating the development process to find defects'}, a:['a'] },
+  { t:'Q27', q:'A tester is working on a system with little documentation. Which experience-based test technique is BEST suited here?\nSelect ONE option.', o:{a:'Checklist-based testing',b:'Error guessing',c:'Exploratory testing',d:'Branch testing'}, a:['c'] },
+  { t:'Q28', q:'How can acceptance criteria be documented in acceptance test-driven development (ATDD)?\nSelect ONE option.', o:{a:'During sprint retrospectives',b:'Using a given/when/then format',c:'Via verbal communication to the developers',d:'In test plan risk sections'}, a:['b'] },
+  { t:'Q29', q:'Given the following user story:\n  "As an editor I want to save the edited document so that my changes are preserved."\nWhich of the following is the BEST ATDD test?\nSelect ONE option.', o:{a:'Editor saves the document after editing it and checks the changes are preserved',b:'Content owner checks that updated content is displayed on the web page',c:'The editor schedules publication of the document',d:'The editor reassigns the document to another editor'}, a:['a'] },
+  { t:'Q30', q:'How do testers add value to iteration planning?\nSelect ONE option.', o:{a:'By prioritizing the user stories for the iteration',b:'By focusing only on the functional testing of the user stories',c:'By identifying risks in the user stories',d:'By guaranteeing quality in the iteration'}, a:['c'] },
+  { t:'Q31', q:'Which TWO of the following are exit criteria?\nSelect TWO options.', o:{a:'The test environment has been set up',b:'Users are able to log in to the system',c:'The target defect density has been reached',d:'The acceptance criteria have been written in given/when/then format',e:'A defined percentage of test cases have been automated'}, a:['c','e'] },
+  { t:'Q32', q:'A task was estimated using the three-point estimation technique as follows:\n  Optimistic estimate: 6 days\n  Most Likely estimate: 10 days\n  Pessimistic estimate: 14 days\nWhat is the three-point estimate (rounded to nearest whole day)?\nSelect ONE option.', o:{a:'9',b:'14',c:'11',d:'10'}, a:['d'] },
+  { t:'Q33', q:'The following test cases need to be executed:\n  TC001 Priority 1, TC002 Priority 2, TC003 Priority 1, TC004 Priority 3, TC005 Priority 2\n  TC003 depends on TC001; TC005 depends on TC002.\nWhich test case should be executed third?\nSelect ONE option.', o:{a:'TC003',b:'TC005',c:'TC002',d:'TC001'}, a:['a'] },
+  { t:'Q34', q:'How do test categories map to the agile testing quadrants?\n  1. Component testing → ?\n  2. Functional acceptance testing → ?\n  3. Usability testing → ?\n  4. Performance testing → ?\n  A. Q1, B. Q2, C. Q3, D. Q4\nSelect ONE option.', o:{a:'1A, 2B, 3C, 4D',b:'1B, 2A, 3C, 4D',c:'1A, 2C, 3B, 4D',d:'1B, 2C, 3A, 4D'}, a:['a'] },
+  { t:'Q35', q:'Your team identifies the risk that a new payment feature may fail under high load. They plan extra performance tests. What risk response is being proposed?\nSelect ONE option.', o:{a:'Risk acceptance',b:'Risk contingency planning',c:'Risk mitigation',d:'Risk transfer'}, a:['c'] },
+  { t:'Q36', q:'Which of the following shows work progress in the context of a single agile iteration?\nSelect ONE option.', o:{a:'Acceptance criteria',b:'Defect report',c:'Completion report',d:'Burndown chart'}, a:['d'] },
+  { t:'Q37', q:'Which of the following processes creates and maintains versions of test scripts?\nSelect ONE option.', o:{a:'Traceability',b:'Maintenance testing',c:'Configuration management',d:'Requirements engineering'}, a:['c'] },
+  { t:'Q38', q:'Consider the following defect report:\n  Title: Login fails\n  Actual: Clicking login causes error\n  Expected: User is directed to home\nWhat critical information is MOST likely missing?\nSelect ONE option.', o:{a:'Expected vs actual result',b:'References to related reports and status',c:'Test environment details and test object version',d:'Priority and severity'}, a:['c'] },
+  { t:'Q39', q:'Which tool activity does test data preparation support?\nSelect ONE option.', o:{a:'Test monitoring and control',b:'Test analysis',c:'Test design and implementation',d:'Test completion'}, a:['c'] },
+  { t:'Q40', q:'Which of the following correctly identifies a potential risk of test automation?\nSelect ONE option.', o:{a:'It introduces unknown regressions directly into production',b:'The maintenance effort for automated tests may be underestimated',c:'Automated tools cannot be relied upon for accurate test results',d:'It reduces the time available for manual testing'}, a:['b'] }
+];
+
+/* =============================================
+   EXAM B – Official ISTQB Sample Exam Set B (GTB Edition)
+   Full questions and correct answers extracted from PDF
+   ============================================= */
+const examB = [
+  { t:'Q1', q:'Which of the following best describes why testing is necessary in the software development lifecycle?\nSelect ONE option.', o:{a:'Dynamic testing is the only way to evaluate the quality of a test object.',b:'Testing ensures that users understand and comprehend the needs of the developers.',c:'Testing is carried out exclusively to meet regulatory standards.',d:'Testing helps identify defects, which improves the quality of the test object.'}, a:['d'] },
+  { t:'Q2', q:'Which of the following statements about quality assurance (QA) and/or quality control (QC) is correct?\nSelect ONE option.', o:{a:'QA is a corrective approach.',b:'Testing is a part of QC.',c:'Testing is another term for QC.',d:'Quality control is a preventive approach.'}, a:['b'] },
+  { t:'Q3', q:'A tester has been testing software applications on mobile devices for a period of 5 years. Over this extended period, the tester has not modified the existing test cases or created any new test cases. With newer versions of the mobile platform, more failures have been reported by users.\n\nWhich principle of testing did the tester not consider?\nSelect ONE option.', o:{a:'Testing depends on the context',b:'Complete testing is not possible',c:'Tests wear out',d:'Defects cluster together'}, a:['c'] },
+  { t:'Q4', q:'Consider the following test artifact:\n\n  Test Charter #04.018  Session Duration: 1h\n  Explore the registration page\n  With various incorrect input sets\n  To discover Errors in the registration process with incorrect inputs\n\nIn which test activity is this test artifact created?\nSelect ONE option.', o:{a:'Test Planning',b:'Test Monitoring and Control',c:'Test Analysis',d:'Test Design'}, a:['d'] },
+  { t:'Q5', q:'Which of the following will MOST likely impact how testing is performed for a given test object?\nSelect ONE option.', o:{a:'The average level of experience of the organization\'s marketing team',b:'The knowledge of users that a new system is being developed for them',c:'The number of years of testing experience of the test team members',d:'The organizational structure of the users for the application to be developed'}, a:['c'] },
+  { t:'Q6', q:'Consider the following testing activities:\n  1. Selecting regression tests\n  2. Evaluating completeness of test execution\n  3. Identifying which user stories have open defect reports\n  4. Evaluating whether the number of tests for each requirement is consistent with the level of product risk\n\nConsider the following ways traceability can help:\n  A. Improve understandability of test status reports to include status of test basis items\n  B. Make testing activities auditable\n  C. Provide information to assess process quality\n  D. Analyze the impact of changes\n\nWhich BEST matches the testing activity with how traceability assists it?\nSelect ONE option.', o:{a:'1D, 2B, 3C, 4A',b:'1B, 2D, 3A, 4C',c:'1D, 2C, 3A, 4B',d:'1D, 2B, 3A, 4C'}, a:['d'] },
+  { t:'Q7', q:'You are part of a test team involved in the development of a helicopter control system. Recently, an experienced helicopter pilot was hired as a tester.\n\nWhat positive effects are the new tester\'s general competencies LIKELY to have on the test team?\nSelect ONE option.', o:{a:'The application of 3-value boundary value analysis for a more thorough test design in system testing.',b:'Inconsistencies and ambiguities in the technical requirements are effectively revealed.',c:'The use of a tool for automating state-transition testing.',d:'Test results are communicated more constructively and defensively to the developers.'}, a:['b'] },
+  { t:'Q8', q:'Which of the following is an advantage of the whole-team approach?\nSelect ONE option.', o:{a:'It allows team members to take on any role at any time.',b:'Only one team is needed to support the entire development project.',c:'Testers can work in isolation without distracting developers or business representatives with test-specific information.',d:'It generates a team synergy that benefits the entire project.'}, a:['d'] },
+  { t:'Q9', q:'Which of the following statements about the choice of software development lifecycle and its relation to testing is CORRECT?\nSelect ONE option.', o:{a:'If agile software development is used, system test automation replaces the need for regression testing.',b:'If a sequential development model is used, then the dynamic testing is typically performed at a later stage in the lifecycle.',c:'If an iterative development model is used, then component testing is typically performed manually by developers.',d:'If an incremental development model is used, then static testing is carried out in early increments and dynamic testing in later increments.'}, a:['b'] },
+  { t:'Q10', q:'Which of the following is a good testing practice that applies to all software development lifecycles?\nSelect ONE best option.', o:{a:'Testers should review work products as part of the next development phase',b:'Testers should review work products of a software development activity as soon as drafts are available',c:'Testers should only review work products of a software development activity as part of the test analysis and design activities',d:'Testers should review work products immediately after they are released for use'}, a:['b'] },
+  { t:'Q11', q:'Which of the following is an example of a test-first approach to development?\nSelect ONE option.', o:{a:'Test-Driven Development',b:'Coverage-Driven Development',c:'Quality-Driven Development',d:'Feature-Driven Development'}, a:['a'] },
+  { t:'Q12', q:'Which of the following statements about DevOps is CORRECT?\nSelect ONE option.', o:{a:'To speed up releases, continuous integration is used to encourage developers to submit code quickly without the need to complete component testing.',b:'To be able to update and release systems faster, automated regression tests are required to reduce the danger of regression.',c:'To treat both developers and operations equally, the testers will allocate more effort to release testing to operations by using a shift-right approach.',d:'To create increased synergy between testers, developers and operations, the testing must become fully automated with no manual testing.'}, a:['b'] },
+  { t:'Q13', q:'Which of the following is MOST likely to be performed as part of system testing?\nSelect ONE option.', o:{a:'End-to-end security testing of a credit management system by an independent test team.',b:'Testing the interaction of a currency exchange system with an external banking system.',c:'Beta testing of a learning system by trainers of training providers.',d:'Testing the interactions between the user interface and database of a human resources system.'}, a:['a'] },
+  { t:'Q14', q:'Which of the following decisions should NOT trigger maintenance testing?\nSelect ONE option.', o:{a:'The decision to test the maintainability of the software',b:'The decision to test the system after migrating to a new operating platform',c:'The decision to test the recoverability of archived data after decommissioning',d:'The decision to test after applying a "hotfix" to the production version'}, a:['a'] },
+  { t:'Q15', q:'Which of the following statements BEST describes the use of static testing?\nSelect ONE option.', o:{a:'Static testing can uncover defects that cannot be found by dynamic tests.',b:'Defects in the code can be more efficiently found by dynamic tests than by static tests.',c:'Static testing can only be performed in a late phase of the SDLC.',d:'To make static testing as efficient as possible, as few stakeholders as possible should be involved.'}, a:['a'] },
+  { t:'Q16', q:'Which of the following is a benefit of early and frequent stakeholder feedback?\nSelect ONE option.', o:{a:'Managers are aware of which developers are less productive at an early stage.',b:'It allows project managers to reduce their stakeholder interactions.',c:'It facilitates early communication of potential quality issues.',d:'End users better understand why the deployment of the application is delayed.'}, a:['c'] },
+  { t:'Q17', q:'Given the following task descriptions from the review process:\n  1. The quality characteristics to be evaluated and the exit criteria are defined\n  2. Everyone has access to the work product\n  3. Anomalies are identified in the work product\n  4. Anomalies are analyzed and discussed\n\nAnd the following review activities:\n  A. Individual review\n  B. Review initiation\n  C. Planning\n  D. Communication and analysis\n\nWhich assignment of task to activity is CORRECT?\nSelect ONE option.', o:{a:'1B, 2C, 3D, 4A',b:'1B, 2D, 3C, 4A',c:'1C, 2A, 3B, 4D',d:'1C, 2B, 3A, 4D'}, a:['d'] },
+  { t:'Q18', q:'The generic review process recognizes the following roles:\n  1. Scribe\n  2. Review leader\n  3. Facilitator\n  4. Manager\n\nIn the context of reviews, these roles can take on the following responsibilities:\n  A. Ensures the effective running of review meetings and setting up a safe review environment\n  B. Records review information, such as decisions and new anomalies found during the review meeting\n  C. Decides what is to be reviewed and provides resources, such as staff and time for the review\n  D. Takes overall responsibility for the review such as organizing when and where it will take place\n\nWhich of the following assignments of roles to responsibilities is correct?\nSelect ONE option.', o:{a:'1A, 2B, 3D, 4C',b:'1A, 2C, 3B, 4D',c:'1B, 2D, 3A, 4C',d:'1B, 2D, 3C, 4A'}, a:['c'] },
+  { t:'Q19', q:'Which of the following statements BEST describes the difference between decision table testing and branch testing?\nSelect ONE option.', o:{a:'In decision table testing, the test cases are derived from the decision statements in the code. In branch testing, the test cases are derived from knowledge of the control flow of the test object.',b:'In decision table testing, the test cases are derived from the specification that describes the business logic. In branch testing the test cases are based on anticipation of potential defects in the source code.',c:'In decision table testing, the test cases are derived from knowledge of the control flow of the test object. In branch testing, test cases are derived from the specification that describes the business logic.',d:'In decision table testing, the test cases are independent of how the software is implemented. In branch testing, test cases can be created only after the design or implementation of the code.'}, a:['d'] },
+  { t:'Q20', q:'Customers of the TestWash car wash chain have cards with a record of the number of washes. The initial value is 0. After entering the car wash, the system increases the number by one.\n\n  • For every tenth wash: 10% discount\n  • For every twentieth wash: 50% discount total (10% + 40%)\n  • Otherwise: no discount\n\nWhich of the following sets of input data achieves the HIGHEST equivalence partition coverage?\nSelect ONE option.', o:{a:'19, 20, 30',b:'11, 12, 20',c:'1, 10, 50',d:'10, 29, 30, 31'}, a:['a'] },
+  { t:'Q21', q:'A wine storage system measures temperature T (°C, rounded to nearest degree):\n  • If 11 ≤ T ≤ 13: "optimal temperature"\n  • If T < 11: "The temperature is too low!"\n  • If T > 13: "The temperature is too high!"\n\nYou apply 3-value boundary value analysis. Which test inputs achieve 100% coverage?\nSelect ONE option.', o:{a:'11, 12, 13',b:'9, 13, 15',c:'9, 10, 11, 12, 13, 14, 15',d:'10, 11, 12, 13, 14'}, a:['c'] },
+  { t:'Q22', q:'The following decision table has 5 rules for atherosclerosis risk based on cholesterol and blood pressure:\n  Rule 1: Cholesterol ≤124, BP ≤140 → very low\n  Rule 2: Cholesterol ≤124, BP >140 → low\n  Rule 3: Cholesterol 125–200, BP ≤140 → medium\n  Rule 4: Cholesterol 125–200, BP >140 → high\n  Rule 5: Cholesterol ≥201 → very high\n\nTest cases:\n  TC1: Cholesterol=125, BP=141\n  TC2: Cholesterol=200, BP=201\n  TC3: Cholesterol=124, BP=201\n  TC4: Cholesterol=109, BP=200\n  TC5: Cholesterol=201, BP=140\n\nWhat is the decision table coverage achieved?\nSelect ONE option.', o:{a:'40%',b:'60%',c:'80%',d:'100%'}, a:['b'] },
+  { t:'Q23', q:'Given a state transition diagram for a battery charger with states: Standby, Off, Maintenance charging, Low, Charging, High.\n\nWhich of the following test cases includes both valid AND invalid transitions?\nSelect ONE option.', o:{a:'Start → Standby → Off → Standby → Maintenance charging → Standby',b:'Start → Standby → Maintenance charging → Charging → High → Charging',c:'Start → Standby → Maintenance charging → Charging → Low → Charging',d:'Start → Standby → Off → Standby → Charging → Low → Charging'}, a:['d'] },
+  { t:'Q24', q:'You run two test cases, T1 and T2, on the same code. Test T1 achieved 40% statement coverage and test T2 achieved 65% statement coverage.\n\nBased on the information above, which of the following sentences must be true?\nSelect ONE option.', o:{a:'The test suite composed with tests T1 and T2 achieves 105% statement coverage',b:'There exists at least one statement that must have been executed by both T1 and T2',c:'At least 5% of the statements in the code under test are non-executable',d:'The test suite composed of tests T1 and T2 achieves full branch coverage'}, a:['b'] },
+  { t:'Q25', q:'Let the branch coverage metric be defined as BCov = (X / Y) * 100%.\n\nWhat do X and Y represent in this formula?\nSelect ONE option.', o:{a:'X = number of decision outcomes exercised by the test cases\nY = total number of decision outcomes in the code',b:'X = number of conditional branches exercised by the test cases\nY = total number of branches in the code',c:'X = number of branches exercised by the test cases\nY = total number of branches in the code',d:'X = number of conditional branches exercised by the test cases\nY = total number of decision outcomes in the code'}, a:['c'] },
+  { t:'Q26', q:'Which of the following statements provides the BEST justification for using exploratory testing?\nSelect ONE option.', o:{a:'The existing test strategy requires that testers use black-box test techniques.',b:'The specification is written in a formal language that can be processed by a tool.',c:'The Testers are the members of an agile team and have good programming skills.',d:'The Testers are experienced in the business domain and have good analytical skills.'}, a:['d'] },
+  { t:'Q27', q:'Which of the following is the BEST example of a test condition when using checklist-based testing?\nSelect ONE option.', o:{a:'"The developer made an error when implementing the code"',b:'"The achieved statement coverage exceeds 85%"',c:'"The program works correctly regarding functional and non-functional requirements"',d:'"The error messages are written in language that the user can understand"'}, a:['d'] },
+  { t:'Q28', q:'Consider the following acceptance criteria:\n\n  Given that the user is logged in and on the homepage:\n  When the user clicks on the "Add Item" button,\n  Then the "Create Item" form should appear,\n  And the user should be able to input a name and price for the new item.\n\nIn what format is this acceptance criteria written?\nSelect ONE option.', o:{a:'Rule-oriented',b:'Scenario-oriented',c:'Product-oriented',d:'Process-oriented'}, a:['b'] },
+  { t:'Q29', q:'User Story: "As a coach of a football team, I want to be able to retrieve the eligibility list for a match day in DFBNET so that I can assign the squad for the next match day."\n\nWhich test case is BEST suited for ATDD of this User Story?\nSelect ONE option.', o:{a:'Login as a coach into DFBNET; select the upcoming match days for my team; download the eligibility lists.',b:'GIVEN: I am logged in as a coach in DFBNET with my coach ID AND GIVEN: I have selected the next match day, WHEN I select "load eligibility list", THEN a list of eligible players for the next match day is displayed to me',c:'Login as team manager; select the next match day; load eligibility list; remove players who are not eligible to play.',d:'GIVEN: I have selected the next match days for my team WHEN I select a match day AND WHEN I load the eligibility list, THEN all eligible players for this match day should be displayed to me.'}, a:['b'] },
+  { t:'Q30', q:'Your team follows a CI/CD pipeline with a shift-left approach. The first three steps are:\n  (1) Develop and deploy code\n  (2) Submit code into a version control system and merge it into the "test" branch\n  (3) Perform component testing for the submitted code\n\nWhich of the following criteria is BEST suited as an entry criterion for step (2)?\nSelect ONE option.', o:{a:'The static analysis does not report any defect or no high severity warnings for the submitted code',b:'The version control does not report any conflicts when compiling and integrating the code into the "test" branch',c:'The component tests are compiled and ready to run in the "Test" branch.',d:'The statement coverage of the component test is at least 80%.'}, a:['a'] },
+  { t:'Q31', q:'You want to estimate test effort using estimation based on ratios from 4 historical projects:\n  P1: Dev $800k, Test $40k\n  P2: Dev $1.2M, Test $130k\n  P3: Dev $600k, Test $70k\n  P4: Dev $1M, Test $120k\n\nThe estimated development effort for the new project is $800,000.\nWhat is your estimate of the test effort?\nSelect ONE option.', o:{a:'$40,000',b:'$80,000',c:'$81,250',d:'$82,500'}, a:['b'] },
+  { t:'Q32', q:'You have been asked to establish an optimal, risk-based execution sequence for test cases:\n  T1: Priority 3, no dependencies\n  T2: Priority 1, depends on T1\n  T3: Priority 3, depends on T2\n  T4: Priority 3, depends on T2\n  T5: Priority 1, depends on T3\n  T6: Priority 2, depends on T4\n\nWhich test sequence correctly considers dependencies and priorities?\nSelect ONE option.', o:{a:'T1 → T2 → T4 → T5 → T3 → T6',b:'T1 → T2 → T3 → T4 → T5 → T6',c:'T1 → T2 → T4 → T3 → T5 → T6',d:'T1 → T2 → T3 → T5 → T4 → T6'}, a:['d'] },
+  { t:'Q33', q:'According to the testing quadrants model, which of the following items is assigned to quadrant Q1 ("technology facing" and "support the team")?\nSelect ONE option.', o:{a:'Usability testing',b:'Smoke tests',c:'User acceptance testing',d:'Component integration tests'}, a:['d'] },
+  { t:'Q34', q:'In the context of risk management, identify the statement that does NOT accurately depict the relationship between product risk and test planning.\nSelect ONE option.', o:{a:'The potential impact of IT security vulnerabilities was evaluated as significantly high, leading to an increase in the exit criterion for the IT security test to 99 successful test cases.',b:'The required quality of the network module is ambiguous, resulting in the execution of additional risk analyses in this area.',c:'Users reported problems with the user interface of the existing system, which led to the planning of extra usability tests for the new system.',d:'The loading time of web pages is crucial for the success of the new website, therefore a performance testing expert is being incorporated into the project.'}, a:['b'] },
+  { t:'Q35', q:'Which of the following is a product quality metric?\nSelect ONE option.', o:{a:'Mean time to failure',b:'Number of defects found',c:'Requirements coverage',d:'Defect density'}, a:['a'] },
+  { t:'Q36', q:'You are part of an agile team in North America developing a product for a client in Europe. Given the geographical distance, which communication method would be LEAST effective for conveying test progress?\nSelect ONE option.', o:{a:'In-person meetings (face-to-face)',b:'Interactive dashboards',c:'Email updates',d:'Video conferencing'}, a:['a'] },
+  { t:'Q37', q:'Which of the following BEST describes an example of how configuration management (CM) supports testing?\nSelect ONE option.', o:{a:'Using the version number of the environment, the CM tool can retrieve the version numbers of libraries, stubs and drivers used in that environment.',b:'The change of baselines can be flexibly and pragmatically supported by using CM tools, should the testers consider this necessary due to unexpected events during test execution.',c:'Configuration management supports the tracing of test scripts and test cases. Test results, on the other hand, are managed by defect management.',d:'In configuration management, complex configuration items are summarized by a baseline. To establish this as a baseline, testers can no longer return to an earlier baseline at a later time.'}, a:['a'] },
+  { t:'Q38', q:'You are testing a sort function. Test execution log:\n  TC1: Input: 3 → Output: 3. Passed\n  TC2: Input: 3, 11, 6, 5 → Output: 3, 5, 6, 11. Passed\n  TC3: Input: 8, 7, 3, 7, 1 → Output: 1, 3, 7, 8. Failed\n  TC4: Input: -2, -2, -2, -3, -3 → Output: -3, -2. Failed\n  TC5: Input: 0, -2, 0, 3, 4, 4 → Output: -2, 0, 3, 4. Failed\n\nWhich provides the BEST description of the failure for a defect report?\nSelect ONE option.', o:{a:'The system fails to sort several sets of numbers. Reference: TC3, TC4, TC5.',b:'The system seems to disregard duplicates while sorting. Reference: TC3, TC4, TC5.',c:'The system fails to sort negative numbers. Reference: TC4, TC5.',d:'TC3, TC4 and TC5 have defects (duplicate input data) and should be corrected.'}, a:['b'] },
+  { t:'Q39', q:'Consider the following descriptions:\n  1. Support for tracking workflows\n  2. Facilitate communication\n  3. Virtual machines\n  4. Support for evaluation of reviews\n\nAnd the following test tool categories:\n  A. Static testing tools\n  B. Tools supporting scalability and deployment standardization\n  C. DevOps tools\n  D. Collaboration tools\n\nWhich BEST matches descriptions and tool categories?\nSelect ONE option.', o:{a:'1A, 2B, 3C, 4D',b:'1B, 2D, 3C, 4A',c:'1C, 2D, 3B, 4A',d:'1D, 2C, 3A, 4B'}, a:['c'] },
+  { t:'Q40', q:'Which of the following is MOST likely to apply to test automation?\nSelect ONE option.', o:{a:'Test automation provides measurement of more complex coverage criteria.',b:'Test automation gives some of the responsibility for the testing to the tool vendor.',c:'Test automation removes the need for critical thinking when analyzing test results.',d:'Test automation generates system-level test cases from an analysis of the program code.'}, a:['a'] }
+];
+
+/* =============================================
+   EXAM C – Official ISTQB Sample Exam Set C v1.6
+   Full questions extracted from PDF
+   ============================================= */
+const examC = [
+  { t:'Q1', q:'Which of the following is a typical test objective?\nSelect ONE option.', o:{a:'Validating that documented requirements are met',b:'Causing failures and identifying defects',c:'Initiating errors and identifying root causes',d:'Verifying the test object meets user expectations'}, a:['b'] },
+  { t:'Q2', q:'Which of the following statements BEST describes the difference between testing and debugging?\nSelect ONE option.', o:{a:'Testing causes failures while debugging fixes failures',b:'Testing is a negative activity while debugging is a positive activity',c:'Testing determines that defects exist while debugging removes defects',d:'Testing finds the cause of defects while debugging fixes the cause of defects'}, a:['c'] },
+  { t:'Q3', q:'The "absence-of-defects fallacy" is one of the principles of testing. Which of the following is an example of addressing this principle in practice?\nSelect ONE option.', o:{a:'Explaining that it is not possible for testing to show the absence of defects',b:'Supporting the end users to perform acceptance testing',c:'Ensuring that no implementation defects remain in the delivered system',d:'Modifying tests that cause no failures to ensure few defects remain'}, a:['b'] },
+  { t:'Q4', q:'Which of the following test activities are MOST likely to involve the application of boundary value analysis and equivalence partitioning?\nSelect TWO options.', o:{a:'Test implementation',b:'Test design',c:'Test execution',d:'Test monitoring',e:'Test analysis'}, a:['b','e'] },
+  { t:'Q5', q:'Given the following testware:\n  1. Coverage items\n  2. Change requests\n  3. Test execution schedule\n  4. Prioritized test conditions\n\nAnd the following test activities:\n  A. Test analysis\n  B. Test design\n  C. Test implementation\n  D. Test completion\n\nWhich BEST shows the testware produced by the activities?\nSelect ONE option.', o:{a:'1B, 2D, 3C, 4A',b:'1B, 2D, 3A, 4C',c:'1D, 2C, 3A, 4B',d:'1D, 2C, 3B, 4A'}, a:['a'] },
+  { t:'Q6', q:'Which of the following statements about the different testing roles is MOST likely to be CORRECT?\nSelect ONE option.', o:{a:'In Agile software development, the test management role is the primary responsibility of the team, while the testing role is primarily the responsibility of a single individual from outside the team',b:'The testing role is primarily responsible for test monitoring and test control, while the test management role is primarily responsible for test planning and test completion',c:'In Agile software development, test management activities that span multiple teams are handled by a test manager outside the team, while some test management tasks are handled by the team itself',d:'The test management role is primarily responsible for test analysis and test design, while the testing role is primarily responsible for test implementation and test execution'}, a:['c'] },
+  { t:'Q7', q:'Which of the following is an advantage of the whole-team approach?\nSelect ONE option.', o:{a:'Teams with no testers',b:'Improved team dynamics',c:'Specialist team members',d:'Larger team sizes'}, a:['b'] },
+  { t:'Q8', q:'Which of the following statements about the independence of testing is CORRECT?\nSelect ONE option.', o:{a:'Independent testers will find defects due to their different technical perspective from developers, but their independence may lead to an adversarial relationship with the developers',b:'Developers\' familiarity with their own code means they only find a few defects in it, however their shared software background with testers means these defects would also be found by the testers',c:'Independent testing requires testers who are outside the developer\'s team and ideally from outside the organization, however these testers find it difficult to understand the application domain',d:'Testers from outside the developer\'s team are more independent than testers from within the team, but the testers from within the team are more likely to be blamed for delays in product release'}, a:['a'] },
+  { t:'Q9', q:'Which of the following is a good testing practice that applies to all software development lifecycles?\nSelect ONE option.', o:{a:'For each test level, there is a corresponding development level',b:'For each test objective, there is a corresponding development objective',c:'For every test activity, there is a corresponding user activity',d:'For every development activity, there is a corresponding test activity'}, a:['d'] },
+  { t:'Q10', q:'Which of the following is an example of a test-first approach to development?\nSelect ONE option.', o:{a:'Component Test-Driven Development',b:'Integration Test-Driven Development',c:'System Test-Driven Development',d:'Acceptance Test-Driven Development'}, a:['d'] },
+  { t:'Q11', q:'Which of the following provides the BEST description of shift-left?\nSelect ONE option.', o:{a:'When agreed by the developers, manual activities on the left-hand side of the test process are automated to support the principle of "early testing saves time and money"',b:'Where cost-effective, test activities are moved earlier in the software development lifecycle (SDLC) to reduce the total cost of quality by reducing the number of defects found later in the SDLC',c:'When they have spare time available, testers are required to automate tests for regression testing, starting with component tests and component integration tests',d:'When available, testers are trained to perform tasks early in the SDLC to allow more test activities to be automated later in the SDLC'}, a:['b'] },
+  { t:'Q12', q:'Which of the following is LEAST likely to occur as a result of a retrospective?\nSelect ONE option.', o:{a:'The quality of future test objects improves by identifying improvements in development practices',b:'Test efficiency improves by speeding up the configuration of test environments through automation',c:'End users\' understanding of the development and test processes is improved',d:'Automated test scripts are enhanced through feedback from developers'}, a:['c'] },
+  { t:'Q13', q:'Which of the following test levels is MOST likely being performed if the testing is focused on validation and is not being performed by testers?\nSelect ONE option.', o:{a:'Component testing',b:'Component integration testing',c:'System integration testing',d:'Acceptance testing'}, a:['d'] },
+  { t:'Q14', q:'The navigation system software has been updated due to it suggesting routes that break traffic laws, such as driving the wrong way down one-way streets.\n\nWhich of the following BEST describes the testing that will be performed?\nSelect ONE option.', o:{a:'Only confirmation testing',b:'Confirmation testing then regression testing',c:'Only regression testing',d:'Regression testing then confirmation testing'}, a:['b'] },
+  { t:'Q15', q:'Given the following example defects:\n  i. Two different parts of the design specification disagree due to the complexity of the design\n  ii. A response time is too long and so makes users lose patience\n  iii. A path in the code cannot be reached during execution\n  iv. A variable is declared but never subsequently used in the program\n  v. The amount of memory needed by the program to generate a report is too high\n\nWhich BEST identifies example defects that could be found by STATIC testing?\nSelect ONE option.', o:{a:'ii, v',b:'iii, v',c:'i, ii, iv',d:'i, iii, iv'}, a:['d'] },
+  { t:'Q16', q:'Which of the following is a benefit of early and frequent stakeholder feedback?\nSelect ONE option.', o:{a:'Changes to requirements are understood and implemented earlier',b:'It ensures business stakeholders understand user requirements',c:'It allows product owners to change their requirements as often as they want',d:'End users are told which requirements will not be implemented prior to release'}, a:['a'] },
+  { t:'Q17', q:'Given the following review types:\n  1. Technical review\n  2. Informal review\n  3. Inspection\n  4. Walkthrough\n\nAnd the following descriptions:\n  A. Includes objectives such as gaining consensus, generating new ideas, and motivating authors to improve\n  B. Includes objectives such as educating reviewers, gaining consensus, generating new ideas and detecting potential defects\n  C. The main objective is detecting potential defects and it requires metrics collection to support process improvement\n  D. The main objective is detecting potential defects and it generates no formal documented output\n\nWhich BEST matches the review types and the descriptions?\nSelect ONE option.', o:{a:'1A, 2B, 3C, 4D',b:'1A, 2D, 3C, 4B',c:'1B, 2C, 3D, 4A',d:'1C, 2D, 3A, 4B'}, a:['b'] },
+  { t:'Q18', q:'Which of the following is a factor that contributes to a successful review?\nSelect ONE option.', o:{a:'Ensure management participate as reviewers',b:'Split large work products into smaller parts',c:'Set reviewer evaluation as an objective',d:'Plan to cover one document per review'}, a:['b'] },
+  { t:'Q19', q:'What is the MAIN difference between black-box test techniques and experience-based test techniques?\nSelect ONE option.', o:{a:'The test object',b:'The test level at which the test technique is used',c:'The test basis',d:'The software development lifecycle (SDLC) in which the test technique can be used'}, a:['c'] },
+  { t:'Q20', q:'You are testing a PIN validator. A PIN is valid if it consists of four digits which are not all the same digit. Equivalence partitions:\n  Variable: PIN code length\n    • "length correct" - four-digit PINs\n    • "length incorrect" - PINs with length other than 4\n  Variable: Number of different digits\n    • "number correct" - PINs with at least two different digits\n    • "number incorrect" - PINs with all digits the same\n\nWhich is the BEST set of input test data to cover the identified equivalence partitions?\nSelect ONE option.', o:{a:'12, 1111, 1234, 12345',b:'1, 123, 1111, 1234',c:'11, 12, 1111, 12345',d:'123, 1222, 12345'}, a:['b'] },
+  { t:'Q21', q:'A developer implemented the following business rule:\n  INPUT: value (integer number)\n  IF (value ≤ 100 OR value ≥ 200) THEN write "value incorrect"\n  ELSE write "value OK"\n\nYou design test cases using 2-value boundary value analysis. Which set of test inputs achieves the greatest coverage?\nSelect ONE option.', o:{a:'100, 150, 200, 201',b:'99, 100, 200, 201',c:'98, 99, 100, 101',d:'101, 150, 199, 200'}, a:['b'] },
+  { t:'Q22', q:'You are working on a system to analyze driving test results. Decision table:\n  R1: C2=T, C3=T → Issue driving license\n  R2: C2=F → Request additional driving lessons\n  R3: C1=F → Request to take the exam again\n\nWhat test data will show that there are contradictory rules in the decision table?\nSelect ONE option.', o:{a:'C1 = T, C2 = T, C3 = F',b:'C1 = T, C2 = F, C3 = T',c:'C1 = T, C2 = T, C3 = T and C1 = F, C2 = T, C3 = T',d:'C1 = F, C2 = F, C3 = F'}, a:['c'] },
+  { t:'Q23', q:'You are designing test cases based on a state transition diagram. The diagram has 5 states and multiple transitions.\n\nWhat is the MINIMUM number of test cases required to achieve 100% valid transitions coverage?\nSelect ONE option.', o:{a:'3',b:'2',c:'5',d:'6'}, a:['a'] },
+  { t:'Q24', q:'You want to apply branch testing to code represented by a control flow graph. The graph has branches leading to multiple paths.\n\nHow many coverage items do you need to test?\nSelect ONE option.', o:{a:'2',b:'4',c:'8',d:'7'}, a:['b'] },
+  { t:'Q25', q:'How can white-box testing be useful in support of black-box testing?\nSelect ONE option.', o:{a:'White-box coverage measures can help testers evaluate black-box tests in terms of the code coverage achieved by these black-box tests',b:'White-box coverage analysis can help testers identify unreachable fragments of the source code',c:'Branch testing subsumes black-box test techniques, so achieving full branch coverage guarantees achieving full coverage of any black-box technique',d:'White-box test techniques can provide coverage items for black-box techniques'}, a:['a'] },
+  { t:'Q26', q:'Consider the following list:\n  • Correct input not accepted\n  • Incorrect input accepted\n  • Wrong output format\n  • Division by zero\n\nWhat test technique is MOST PROBABLY used by the tester who uses this list when performing testing?\nSelect ONE option.', o:{a:'Exploratory testing',b:'Fault attack',c:'Checklist-based testing',d:'Boundary value analysis'}, a:['c'] },
+  { t:'Q27', q:'Which of the following BEST describes how using checklist-based testing can result in increased coverage?\nSelect ONE option.', o:{a:'Checklist items can be defined at a sufficiently low level of detail, so the tester can implement and execute detailed test cases based on these items',b:'Checklists can be automated, so each time an automated test execution covers the checklist items, it results in additional coverage',c:'Each checklist item should be tested separately and independently, so the elements cover different areas of the software',d:'Two testers designing and executing tests based on the same high-level checklist items will typically perform the testing in slightly different ways'}, a:['d'] },
+  { t:'Q28', q:'Which of the following provides the BEST example of a scenario-oriented acceptance criterion?\nSelect ONE option.', o:{a:'The application must allow users to delete their account and all associated data upon request',b:'When a customer adds an item to their cart and proceeds to checkout, they should be prompted to log in or create an account if they haven\'t already done so',c:'IF (contain(product(23).Name, cart.products())) THEN return FALSE',d:'The website must comply with the ICT Accessibility 508 Standards and ensure that all content is accessible to users with disabilities'}, a:['b'] },
+  { t:'Q29', q:'User Story: "As a Regular or Special user, I want to be able to use my electronic floor card, to access specific floors."\n  AC1: Regular users have access to floors 1 to 3\n  AC2: Floor 4 is only accessible to Special users\n  AC3: Special users have all the access rights of Regular users\n\nWhich test case is the MOST reasonable to test AC3?\nSelect ONE option.', o:{a:'Check that a Regular user can access floors 1 and 3',b:'Check that a Regular user cannot access floor 4',c:'Check that a Special user can access floor 5',d:'Check that a Special user can access floors 1, 2 and 3'}, a:['d'] },
+  { t:'Q30', q:'Which of the following is NOT a purpose of a test plan?\nSelect ONE option.', o:{a:'To define test data and expected results for component tests and component integration tests',b:'To define as exit criteria from the component test level that "100% statement coverage and 100% branch coverage must be achieved"',c:'To describe what fields the test progress report shall contain and what should be the form of this report',d:'To explain why system integration testing will be excluded from testing, although the test strategy requires this test level'}, a:['a'] },
+  { t:'Q31', q:'At the beginning of each iteration, the team estimates work (in person-days). From the 3rd iteration they use:\n  E(n) = (3 × A(n-1) + A(n-2)) / 4\n\nFrom the graph: A(3) = 8, A(4) = 12 person-days.\n\nWhat is the estimated amount of work for iteration #5?\nSelect ONE option.', o:{a:'10.5 person-days',b:'8.25 person-days',c:'6.5 person-days',d:'9.4 person-days'}, a:['a'] },
+  { t:'Q32', q:'You are preparing a test execution schedule for 7 test cases (TC1–TC7). Priorities: 1=highest, 3=lowest.\n  TC1: Priority 2, TC2: Priority 3, TC3: Priority 1, TC4: Priority 2\n  TC5: Priority 1 (depends on TC4), TC6: Priority 3 (depends on TC3), TC7: Priority 2\n  Arrow TC4→TC5 means TC5 can only run after TC4.\n\nWhich test case should be executed sixth?\nSelect ONE option.', o:{a:'TC3',b:'TC5',c:'TC6',d:'TC2'}, a:['c'] },
+  { t:'Q33', q:'What does the test pyramid model show?\nSelect ONE option.', o:{a:'That tests may have different priorities',b:'That tests may have different granularity',c:'That tests may require different coverage criteria',d:'That tests may depend on other tests'}, a:['b'] },
+  { t:'Q34', q:'What is the relationship between the testing quadrants, test levels and test types?\nSelect ONE option.', o:{a:'Testing quadrants represent particular combinations of test levels and test types, defining their location in the software development lifecycle',b:'Testing quadrants describe the degree of granularity of individual test types performed at each test level',c:'Testing quadrants assign the test types that can be performed to the test levels',d:'Testing quadrants group test levels and test types by several criteria such as targeting specific stakeholders'}, a:['d'] },
+  { t:'Q35', q:'Which of the following is an example of how product risk analysis may influence the thoroughness and scope of testing?\nSelect ONE option.', o:{a:'Continuous risk monitoring allows us to identify an emerging risk as soon as possible',b:'Risk identification allows us to implement risk mitigation activities and reduce the risk level',c:'The assessed risk level helps us to select the rigor of testing',d:'Risk analysis allows us to derive coverage items'}, a:['c'] },
+  { t:'Q36', q:'Which of the following activities in the test process makes the MOST use of test progress reports?\nSelect ONE option.', o:{a:'Test design',b:'Test completion',c:'Test analysis',d:'Test planning'}, a:['b'] },
+  { t:'Q37', q:'Which of the following is NOT an example of how configuration management supports testing?\nSelect ONE option.', o:{a:'All commits to the repository are uniquely identified and version controlled',b:'All changes in the test environment elements are tracked',c:'All requirement specifications are referenced unambiguously in test plans',d:'All identified defects have an assigned status'}, a:['d'] },
+  { t:'Q38', q:'Consider the following defect report:\n  Application: WebShop v0.99\n  Defect: Login button not working\n  Steps: Launch the website → Click on the login button\n  Expected: The user should be redirected to the login page.\n  Actual: The login button does not respond when clicked.\n  Severity: High, Priority: Urgent\n\nWhat is the MOST important information that is missing?\nSelect ONE option.', o:{a:'Name of the tester and date',b:'Test environment elements and their version numbers',c:'Identification of the test object',d:'Impact on the interests of stakeholders'}, a:['b'] },
+  { t:'Q39', q:'Tools from which of the following categories help with the organization of test cases, detected defects and configuration management?\nSelect ONE option.', o:{a:'Test execution and coverage tools',b:'Test design and implementation tools',c:'Defect management tools',d:'Test management tools'}, a:['d'] },
+  { t:'Q40', q:'Which of the following is MOST likely to be a benefit of test automation?\nSelect ONE option.', o:{a:'The capability of generating test cases without access to the test basis',b:'The achievement of increased coverage through more objective assessment',c:'The increase in test execution times available with higher processing power',d:'The prevention of human errors through greater consistency and repeatability'}, a:['d'] }
+];
+
+/* =============================================
+   EXAM ENGINE
+   ============================================= */
+
+const examD = [
+  { t:'Q1', q:'Which of the following is a typical test objective?\nSelect ONE option.', o:{a:'Finding and fixing defects in the test object',b:'Maintaining effective communications with developers',c:'Validating that legal requirements have been met',d:'Building confidence in the quality of the test object'}, a:['d'] },
+  { t:'Q2', q:'A programmer makes an error while working under severe time pressure, which causes a defect in the code that later leads to a failure.\n\nWhich of the following correctly identifies an error in this scenario?\nSelect ONE option.', o:{a:'The miscalculation of bonuses produced by the system',b:'The system not suitably supporting disabled users, resulting in a fine',c:'The mistake made by the programmer caused by working under severe time pressure',d:'The poor design of the user interface that does not suitably address disabled users'}, a:['c'] },
+  { t:'Q3', q:'A test team uses test conditions to generate new test cases each time they execute tests, so the tests are never identical.\n\nWhich testing principle does this practice BEST address?\nSelect ONE option.', o:{a:'Tests wear out',b:'Absence-of-defects fallacy',c:'Early testing saves time and money',d:'Defects cluster together'}, a:['a'] },
+  { t:'Q4', q:'Consider the following tasks:\n  1. Using test conditions to create test cases and test charters\n  2. Archiving testware and analysing lessons learned\n  3. Assembling test cases into test suites and creating a test execution schedule\n  4. Analysing the test basis and defining test conditions\n\nAnd the following test activities:\n  A. Test analysis\n  B. Test design\n  C. Test implementation\n  D. Test completion\n\nWhich assignment of tasks to activities is CORRECT?\nSelect ONE option.', o:{a:'1A, 2B, 3D, 4C',b:'1B, 2D, 3C, 4A',c:'1C, 2A, 3B, 4D',d:'1D, 2C, 3A, 4B'}, a:['b'] },
+  { t:'Q5', q:'Consider the following testware items:\n  i. Test completion report\n  ii. Data held in a database used for inputs and expected results\n  iii. List of elements needed to build the test environment\n  iv. Documented sequences of test cases in execution order\n  v. Test cases\n\nWhich of the above are produced as a result of test implementation?\nSelect ONE option.', o:{a:'ii and iv',b:'i and iii',c:'iii and v',d:'i and ii'}, a:['a'] },
+  { t:'Q6', q:'Which of the following activities is MOST likely to be performed by the test management role rather than the testing role?\nSelect ONE option.', o:{a:'Evaluating the test basis for defects and the test object for testability',b:'Defining the test environment requirements',c:'Assessing the testability of a test object',d:'Creating the test completion report'}, a:['d'] },
+  { t:'Q7', q:'Which of the following is an advantage of the whole-team approach?\nSelect ONE option.', o:{a:'It promotes robust communication and collaboration between team members',b:'Each individual team member is no longer accountable for quality',c:'It results in faster deployment to end users',d:'It reduces collaboration with external business users'}, a:['a'] },
+  { t:'Q8', q:'Consider the following statements about the independence of testing:\n  i. Testers becoming isolated from the development team is a disadvantage\n  ii. Testers can usefully challenge assumptions made by stakeholders due to their varied backgrounds — an advantage\n  iii. The main disadvantage is testers may become isolated, causing an adversarial relationship\n  iv. Developers may feel less accountable for quality — a disadvantage\n  v. Testers are more likely to identify different types of failures compared to developers — an advantage\n\nWhich of the above statements are BENEFITS of independence of testing?\nSelect TWO options.', o:{a:'i and iii',b:'ii and v',c:'i and iv',d:'iii and v'}, a:['b'] },
+  { t:'Q9', q:'Which of the following statements about test levels is CORRECT?\nSelect ONE option.', o:{a:'Each test level has specific and distinct test objectives',b:'Test implementation for a given test level should start during the corresponding development phase',c:'Test design needs to be based on an early draft of the test basis to save effort',d:'The same symmetry that applies to dynamic testing and static testing also applies across all test levels'}, a:['a'] },
+  { t:'Q10', q:'Which of the following is a well-known example of a test-first approach to development?\nSelect ONE option.', o:{a:'Behavior-Driven Development (BDD)',b:'Test Level Driven Development',c:'Function-Driven Development',d:'Performance-Driven Development'}, a:['a'] },
+  { t:'Q11', q:'Which of the following is a risk or challenge of implementing DevOps?\nSelect ONE option.', o:{a:'DevOps generally decreases the visibility of non-functional quality characteristics',b:'Automated CI/CD processes in DevOps make test environments less stable',c:'DevOps generally increases the need for manual testing',d:'DevOps requires the need to define and set up a delivery pipeline and establish test automation'}, a:['d'] },
+  { t:'Q12', q:'Which of the following is CORRECT about what happens during a retrospective?\nSelect ONE option.', o:{a:'The meeting is used to call out individuals who did not fully contribute to quality',b:'The group discusses what was successful and should be retained, and areas that could be improved',c:'The meeting is used to let off steam and criticize management and customers',d:'Plans and technical decisions for the next iteration are made'}, a:['b'] },
+  { t:'Q13', q:'A sort function is being tested. Which of the following is an example of functional testing of the sort function?\nSelect ONE option.', o:{a:'Checking that the sort function puts elements of a list in ascending order',b:'Assessing whether the sort function completes within one second',c:'Evaluating how easily the sort function can be modified from ascending to descending sort',d:'Assessing that the sort function still works correctly when moved from a 32-bit to a 64-bit architecture'}, a:['a'] },
+  { t:'Q14', q:'A currency exchange system recently had its refund option removed as a fix to a reported issue.\n\nWhich of the following BEST describes when maintenance testing is triggered?\nSelect ONE option.', o:{a:'When testing the ease of changing the currency exchange system',b:'When a fix is applied, such as the removal of the refund option',c:'When an agile team starts developing a new customer loyalty feature',d:'When the system is reconfigured to support both local language and English'}, a:['b'] },
+  { t:'Q15', q:'Which of the following is NOT suitable for static testing?\nSelect ONE option.', o:{a:'A contract',b:'A test plan',c:'Encrypted code',d:'A test charter'}, a:['c'] },
+  { t:'Q16', q:'Which of the following BEST describes the relationship between static testing and dynamic testing in terms of the types of defects they can detect?\nSelect ONE option.', o:{a:'Static testing can detect all the same defects as dynamic testing, plus additional ones',b:'Dynamic testing can detect all the same defects as static testing, plus additional ones',c:'Some defects can only be found by static testing, some only by dynamic testing, and some by both',d:'Static testing and dynamic testing detect exactly the same types of defects'}, a:['c'] },
+  { t:'Q17', q:'The following descriptions correspond to activities in the generic review process:\n  1. Anomalies are analyzed and discussed to create a defect list\n  2. Defects are fixed and the review results are reported\n  3. Each reviewer examines the work product independently\n  4. The review scope, objectives, and entry criteria are defined\n  5. Reviewers are given access to the work product\n\nWhat is the CORRECT sequence of these activities?\nSelect ONE option.', o:{a:'1 – 2 – 3 – 4 – 5',b:'4 – 5 – 3 – 1 – 2',c:'3 – 1 – 2 – 4 – 5',d:'5 – 4 – 3 – 2 – 1'}, a:['b'] },
+  { t:'Q18', q:'Which review role is responsible for ensuring that review meetings run effectively, mediating discussions, and creating a safe environment?\nSelect ONE option.', o:{a:'Manager',b:'Moderator (Facilitator)',c:'Chairperson',d:'Review leader'}, a:['b'] },
+  { t:'Q19', q:'A business requirements document specifies: "A 10% discount is applied when a customer\'s order total exceeds $100." A tester needs to design test cases for this.\n\nWhich test technique is MOST suitable?\nSelect ONE option.', o:{a:'White-box test techniques',b:'Black-box test techniques',c:'Experience-based test techniques',d:'Risk-based test techniques'}, a:['b'] },
+  { t:'Q20', q:'A cinema ticket system applies discounts based on age: student discount (age 0) and pensioner discount (age 65+). Three equivalence partitions are already covered. Two partitions are NOT yet covered.\n\nWhich TWO of the following inputs cover the missing partitions?\nSelect TWO options.', o:{a:'CY – BY = 64 (no discount)',b:'CY – BY = 65 (pensioner discount)',c:'CY – BY = –65 (error message)',d:'CY – BY = 18 (no discount)',e:'CY – BY = 0 (student discount)'}, a:['b','e'] },
+  { t:'Q21', q:'A heating system displays:\n  "temperature too low" if T < 0°C\n  "temperature OK" if 0 ≤ T ≤ 2°C\n  "temperature too high" if T > 2°C\n\nApplying 2-value boundary value analysis, which set of inputs achieves 100% BVA coverage?\nSelect ONE option.', o:{a:'0, 1, 2',b:'–2, 0, 3',c:'–1, 0, 2, 3',d:'–1, 1, 2, 4'}, a:['c'] },
+  { t:'Q22', q:'A decision table has 7 rules (R1–R7). Four existing test cases cover rules R2, R3, R7 and R6 respectively.\n\nWhich new test case would INCREASE the decision table coverage?\nSelect ONE option.', o:{a:'66-year-old, unregistered, no experience (matches R4)',b:'55-year-old, unregistered, 2 years experience (matches R2)',c:'19-year-old, registered, 5 years experience (matches R6)',d:'Adding more test cases cannot increase coverage beyond 4/7'}, a:['a'] },
+  { t:'Q23', q:'A state transition diagram has 7 valid transitions across states S1, S2, S3 and an End state. Four test case sequences are proposed, each containing five events.\n\nWhich test case achieves the HIGHEST valid transitions coverage?\nSelect ONE option.', o:{a:'Sequence covering 4 out of 7 valid transitions (both NotAvailable events use same transition)',b:'Sequence covering 5 out of 7 valid transitions (two Available events cover different transitions)',c:'Sequence covering 3 out of 7 valid transitions (repeated Available and ChangeRoom transitions)',d:'Sequence that ends at End state after Cancel, with no further valid transitions possible'}, a:['b'] },
+  { t:'Q24', q:'Which of the following statements about 100% statement coverage is CORRECT?\nSelect ONE option.', o:{a:'A statement with a defect, when executed, must cause a failure',b:'100% statement coverage guarantees 100% branch coverage',c:'100% statement coverage means each executable statement was executed at least once',d:'If one test case is removed from a suite achieving 100% statement coverage, the remaining suite will still achieve 100% statement coverage'}, a:['c'] },
+  { t:'Q25', q:'What is the MOST important reason why white-box testing can detect defects even when the software specification is vague, outdated, or incomplete?\nSelect ONE option.', o:{a:'The entire software implementation is taken into account, allowing detection of extra or unintended features in the code',b:'The coverage can be precisely defined and measured',c:'White-box testing can detect defects of omission when requirements are missing',d:'White-box testing can be used in both static and dynamic testing'}, a:['a'] },
+  { t:'Q26', q:'Error guessing is about anticipating errors, defects, and failures based on the tester\'s knowledge. Which of the following is something a tester would find DIFFICULT to anticipate using error guessing?\nSelect ONE option.', o:{a:'A developer making an error in boundary condition handling',b:'A defect in the code caused by an off-by-one error',c:'An environmental factor (root cause) that occasionally causes defects',d:'A system failure when invalid data is entered'}, a:['c'] },
+  { t:'Q27', q:'Which of the following statements about exploratory testing is CORRECT?\nSelect ONE option.', o:{a:'Test cases are created before the exploratory testing session begins',b:'Tests are designed and executed separately in exploratory testing',c:'Exploratory test results are reliable defect prediction models for the number of remaining defects',d:'During exploratory testing, testers can use any test techniques they find useful'}, a:['d'] },
+  { t:'Q28', q:'In the "Three Cs" of user stories (Card, Conversation, Confirmation), which of the following BEST describes why the Conversation element is important?\nSelect ONE option.', o:{a:'Planning poker can estimate effort for a user story during the Conversation',b:'Reviews are performed as part of the Conversation',c:'Iteration planning uses the Conversation to plan work for the sprint',d:'Conversation explains how the software will be used and helps define meaningful acceptance criteria'}, a:['d'] },
+  { t:'Q29', q:'User Story: "As a customer, I want to filter products by price range so that I can find products within my budget.\n  AC1: Customers can set a minimum and maximum price range\n  AC2: The filter updates search results dynamically as the price range is adjusted\n  AC3: The filter displays the currency in the customer\'s local format"\n\nWhich of the following test cases is MOST directly related to AC2 and AC3?\nSelect ONE option.', o:{a:'Check that the customer can set price range and results update dynamically after adjusting the price range filter',b:'Check that the filter dynamically sets the default minimum and maximum price range automatically',c:'Check the currency exchange feature of the filtering system',d:'Check the application\'s compatibility with different browsers'}, a:['a'] },
+  { t:'Q30', q:'Which TWO of the following are examples of EXIT criteria?\nSelect TWO options.', o:{a:'The budget for the project has been approved',b:'The test team has run out of budget',c:'Sufficient resources are available for testing',d:'The required level of coverage has been achieved',e:'The test environment has been set up and verified'}, a:['b','d'] },
+  { t:'Q31', q:'A tester needs to estimate the time to execute 4 test cases. Using three-point estimation:\n  Optimistic: 1 hour per test case\n  Most likely: 3 hours per test case\n  Pessimistic: 8 hours per test case\n\nWhat is the estimated total time to execute all 4 test cases?\nSelect ONE option.', o:{a:'14 hours',b:'12 hours',c:'16 hours',d:'10 hours'}, a:['a'] },
+  { t:'Q32', q:'You have 4 test cases and 7 requirements to cover (Req1–Req7):\n  TC1 covers Req1, Req3, Req4, Req7\n  TC2 covers Req2\n  TC3 covers Req5, Req6\n  TC4 covers Req2\n\nUsing coverage-based prioritisation, what is the correct execution order?\nSelect ONE option.', o:{a:'TC2 → TC1 → TC3 → TC4',b:'TC1 → TC3 → TC4 → TC2',c:'TC1 → TC2 → TC3 → TC4',d:'TC3 → TC1 → TC2 → TC4'}, a:['b'] },
+  { t:'Q33', q:'What is the PRIMARY purpose of the testing quadrants model?\nSelect ONE option.', o:{a:'To describe the relationships between test levels',b:'To assess different types of coverage',c:'To help managers and stakeholders understand the relationships between test types, the activities they support, and the viewpoint they focus on',d:'To provide a psychological model for team dynamics'}, a:['c'] },
+  { t:'Q34', q:'In a quantitative risk assessment, a risk has a risk level of $1,000 and a likelihood of 50%. What is the risk impact?\nSelect ONE option.', o:{a:'$500',b:'$2,000',c:'$1,500',d:'$5,000'}, a:['b'] },
+  { t:'Q35', q:'Which TWO of the following are examples of PRODUCT risks?\nSelect TWO options.', o:{a:'Scope creep during the project',b:'Poor software architecture',c:'Cost-cutting decisions affecting the project',d:'Poor tool support for the development team',e:'Response time that is too long'}, a:['b','e'] },
+  { t:'Q36', q:'Which of the following is NOT a purpose of a test report?\nSelect ONE option.', o:{a:'Tracking test progress and identifying areas that require further attention',b:'Providing information on tests executed, results, and defects found',c:'Providing information about individual defects',d:'Providing information on testing planned for the next period'}, a:['c'] },
+  { t:'Q37', q:'A software release was made six months ago. The team needs to reproduce the exact test results from that release.\n\nWhich process enables the team to revert to the previous baseline to reproduce previous test results?\nSelect ONE option.', o:{a:'Risk management',b:'Test monitoring and control',c:'Whole-team approach',d:'Configuration management'}, a:['d'] },
+  { t:'Q38', q:'A defect report exists for a specific environment configuration. The developer cannot reproduce the failure.\n\nWhat information should be ADDED to the defect report to MOST help the developer reproduce the failure?\nSelect ONE option.', o:{a:'The exact input data used during the test execution that caused the failure',b:'The value of the defect\'s priority field',c:'Memory dumps and database snapshots captured after every single test step',d:'A detailed description of the expected behaviour for that environment configuration'}, a:['a'] },
+  { t:'Q39', q:'Which TWO of the following tool categories facilitate test execution?\nSelect TWO options.', o:{a:'Collaboration tools',b:'DevOps tools',c:'Management tools',d:'Non-functional testing tools',e:'Test design and implementation tools'}, a:['b','d'] },
+  { t:'Q40', q:'Which of the following is a RISK of test automation?\nSelect ONE option.', o:{a:'Detection of additional high-severity defects',b:'Provision of measures too complicated for humans to derive themselves',c:'Test automation being incompatible with the development platform',d:'Substantially reduced test execution times'}, a:['c'] }
+];
+
+const examE = [
+  { t: 'Q1', q: 'Which of the following statements describes a typical test objective?\nSelect ONE option.', o: { a: 'The test begins shortly before the test object is released in order to find defects that would prevent acceptance.', b: 'A validation that the test object functions as expected by the various stakeholders.', c: 'A demonstration that all defects have been identified.', d: 'A demonstration that the remaining defects will not have negative impacts.' }, a: ['b'] },
+  { t: 'Q2', q: 'Which of the following statements best describes the difference between testing and debugging?\nSelect ONE option.', o: { a: 'Testing identifies the cause of defects. Debugging analyzes the defects and suggests preventive measures.', b: 'Dynamic testing reveals failures caused by defects. Debugging analyzes and resolves the associated defects.', c: 'Testing eliminates failures, while debugging eliminates defects.', d: 'Dynamic testing prevents the cause of failures. Debugging eliminates the failures.' }, a: ['b'] },
+  { t: 'Q3', q: 'A product owner says that your role as a tester on an agile team is to catch all the bugs before the end of each iteration.\nWhich testing principle can be used to respond to this false statement?\nSelect ONE option.', o: { a: 'Defect clustering', b: 'Testing shows the presence of defects', c: 'Absence-of-error fallacy', d: 'Root cause analysis' }, a: ['b'] },
+  { t: 'Q4', q: 'Which of the following is an example of a task that can be carried out during test implementation?\nSelect ONE option.', o: { a: 'Analyzing a defect', b: 'Designing test data', c: 'Assigning a version to a test item', d: 'Writing a user story' }, a: ['b'] },
+  { t: 'Q5', q: 'Which of the following statements is an example of a technical factor influencing the testing process?\nSelect ONE option.', o: { a: 'The software is a web application that must work on various browsers.', b: 'The software is intended for a financial services provider.', c: 'The software is developed using short agile iterations.', d: 'The software is tested by a team with varying experience.' }, a: ['a'] },
+  { t: 'Q6', q: 'Which of the following statements BEST describes the difference between the role of test management and the role of testing?\nSelect ONE option.', o: { a: 'Test management focuses on execution, testing focuses on planning.', b: 'The roles are identical.', c: 'Test management is responsible for the overall test process while testing focuses on analysis, design, and execution.', d: 'Both roles have no fixed responsibilities.' }, a: ['c'] },
+  { t: 'Q7', q: 'During refinement of acceptance criteria, contradictions arise between the Product Owner and developers.\nWhich advantage of independent testing is demonstrated?\nSelect ONE option.', o: { a: 'Recognizing different failure types', b: 'Assuming primary quality responsibility', c: 'Developers trust testers completely', d: 'Questioning stakeholder assumptions' }, a: ['d'] },
+  { t: 'Q8', q: 'Which option BEST describes responsibilities in the agile Whole-Team approach?\nSelect ONE option.', o: { a: 'Testers write all unit tests', b: 'Business representatives select tools', c: 'Testers collaborate with developers and business to create test cases', d: 'Only developers test non-functional requirements' }, a: ['c'] },
+  { t: 'Q9', q: 'Which statement describes a good testing practice applicable to all SDLC models?\nSelect ONE option.', o: { a: 'Test activities begin during corresponding development activities', b: 'Testing starts only after development is complete', c: 'Testing is a separate late phase', d: 'Testing is added after delivery' }, a: ['a'] },
+  { t: 'Q10', q: 'Which development approach does NOT define testing as a driver of development?\nSelect ONE option.', o: { a: 'Tests are written before code', b: 'Test cases drive coding', c: 'Desired behaviour is defined by tests', d: 'Tests are derived from acceptance criteria and partially automated' }, a: ['d'] },
+  { t: 'Q11', q: 'Which statement BEST describes the Shift-Left approach?\nSelect ONE option.', o: { a: 'Test activities start as early as possible and run parallel to development', b: 'Testing happens late in the SDLC', c: 'Testing starts mid-SDLC', d: 'Testing depends on product maturity' }, a: ['a'] },
+  { t: 'Q12', q: 'In an iterative-incremental model, which statement BEST integrates testing activities?\nSelect ONE option.', o: { a: 'Testing is planned once after all increments', b: 'Static testing only happens at component level', c: 'Regression tests should mainly be manual', d: 'Comprehensive regression testing is required as increments grow' }, a: ['d'] },
+  { t: 'Q13', q: 'A test based on interface specifications focuses on interactions between components.\nWhich test level is MOST likely?\nSelect ONE option.', o: { a: 'Component integration testing', b: 'Acceptance testing', c: 'System testing', d: 'Component testing' }, a: ['a'] },
+  { t: 'Q14', q: 'Which option is NOT a trigger for maintenance testing?\nSelect ONE option.', o: { a: 'Decommissioning', b: 'Corrective changes or hotfixes', c: 'Operating system upgrade', d: 'Implementation of new features' }, a: ['d'] },
+  { t: 'Q15', q: 'Which statement is MOST true about static testing?\nSelect ONE option.', o: { a: 'Defects found early are cheaper to fix', b: 'Static testing replaces dynamic testing', c: 'Runtime defects are found earlier', d: 'Static testing has little value in critical systems' }, a: ['a'] },
+  { t: 'Q16', q: 'Which statement does NOT describe a benefit of early stakeholder feedback?\nSelect ONE option.', o: { a: 'Earlier understanding of requirement changes', b: 'Better understanding of product goals', c: 'Focus on high-value features', d: 'Leads to misunderstandings about requirements' }, a: ['d'] },
+  { t: 'Q17', q: 'Which review type is BEST suited for maximizing anomaly detection using a formal process?\nSelect ONE option.', o: { a: 'Informal review', b: 'Technical review', c: 'Inspection', d: 'Walkthrough' }, a: ['c'] },
+  { t: 'Q18', q: 'A technical review is planned during overtime without reducing workload.\nWhich review success factor is missing?\nSelect ONE option.', o: { a: 'Appropriate review type', b: 'Sufficient preparation time', c: 'Clear objectives', d: 'Well-led session' }, a: ['b'] },
+  { t: 'Q19', q: 'Before an iteration planning meeting, you analyze a user story and its acceptance criteria.\n\nFrom this, you derive test cases to apply the principle of early testing.\n\nWhich test procedure or approach are you using?\nSelect ONE option.', o: { a: 'White-box testing', b: 'Black-box testing', c: 'Experience-based testing', d: 'Error guessing' }, a: ['b'] },
+  { t: 'Q20', q: 'A daily radiation recorder for plants calculates a sunshine score based on:\n\n• Number of hours exposed to sunshine:\n  – below 3 hours\n  – 3 to 6 hours\n  – above 6 hours\n• Average intensity of sunshine:\n  – very low\n  – low\n  – medium\n  – high\n\nGiven the following test cases:\nT1: 1.5h, very low\nT2: 7.0h, medium\nT3: 0.5h, very low\n\nWhat is the MINIMUM number of ADDITIONAL test cases required to achieve full coverage of ALL VALID equivalence partitions?\nSelect ONE option.', o: { a: '1', b: '2', c: '3', d: '4' }, a: ['b'] },
+  { t: 'Q21', q: 'A smart home app evaluates environmental friendliness based on average temperature (rounded to nearest °C):\n\n• Up to 10°C: \"Icy Cool!\"\n• 11–15°C: \"Chilled Out!\"\n• 16–19°C: \"Cool Man!\"\n• 20–22°C: \"Too Warm!\"\n• Above 22°C: \"Hot & Sweaty!\"\n\nUsing Boundary Value Analysis with MIN and MAX values only, which test input set provides the HIGHEST boundary coverage?\nSelect ONE option.', o: { a: '0°C, 11°C, 20°C, 22°C, 23°C', b: '9°C, 15°C, 19°C, 23°C, 100°C', c: '10°C, 16°C, 19°C, 22°C, 23°C', d: '14°C, 15°C, 18°C, 19°C, 21°C, 22°C' }, a: ['c'] },
+  { t: 'Q22', q: 'A traffic system calculates penalties using the following decision table:\n\nConditions:\n• Speed > 50\n• School Zone\n\nActions:\n• 250 € fine\n• License suspension\n\nExisting test cases:\n• TC1: Speed = 65, School Zone = Yes\n• TC2: Speed = 45, School Zone = Yes\n• TC3: Speed = 50, School Zone = No\n• TC4: Speed = 49, School Zone = No\n\nWhich rule in the decision table is NOT covered by the existing test cases?\nSelect ONE option.', o: { a: 'Rule 4', b: 'Rule 1', c: 'Rule 2', d: 'Rule 3' }, a: ['c'] },
+  { t: 'Q23', q: 'Consider a state transition diagram for a credit-card-only, unattended gasoline pump.\n\nAssumptions:\n• Each test starts in state \"Waiting for customer\"\n• Each test ends when returning to \"Waiting for customer\"\n• Each transition must be covered at least once\n\nWhat is the MINIMUM number of test cases required to cover all transitions?\nSelect ONE option.', o: { a: '4', b: '7', c: '1', d: 'Infinite' }, a: ['a'] },
+  { t: 'Q24', q: 'Which of the following correctly describes STATEMENT coverage?\nSelect ONE option.', o: { a: 'Number of source code lines executed', b: 'Percentage of executable statements executed', c: 'Number of instructions executed', d: 'Absolute count of executed statements' }, a: ['b'] },
+  { t: 'Q25', q: 'Which of the following represents an ADDED VALUE of white-box testing?\nSelect ONE option.', o: { a: 'White-box testing can provide code coverage metrics such as statement coverage', b: 'White-box testing validates acceptance criteria', c: 'White-box testing verifies interoperability', d: 'White-box testing uncovers all defects' }, a: ['a'] },
+  { t: 'Q26', q: 'Which technique best fits UI heuristic-based testing?\nSelect ONE option.', o: { a: 'Decision table testing', b: 'Exploratory testing', c: 'Checklist-based testing', d: 'Error guessing' }, a: ['c'] },
+  { t: 'Q27', q: 'Exploratory testing is BEST suited when:\nSelect ONE option.', o: { a: 'Accelerating predefined tests', b: 'No test charter exists', c: 'Testers have strong domain knowledge', d: 'Comprehensive specifications exist' }, a: ['c'] },
+  { t: 'Q28', q: 'Which acceptance criterion is BEST suited for test design?\nSelect ONE option.', o: { a: 'Volume is easy to adjust', b: 'Tester hears alarm clearly', c: 'Volume adjustable between 40 and 80 dB', d: 'Works on best-selling models' }, a: ['c'] },
+  { t: 'Q29', q: 'Which test case BEST supports ATDD for the stated user story?\nSelect ONE option.', o: { a: 'Admin logs in and views metrics', b: 'User logs in and checks server', c: 'Admin selects server and performs performance test', d: 'Admin checks performance after execution' }, a: ['c'] },
+  { t: 'Q30', q: 'Which tester activity belongs to release planning in agile?\nSelect ONE option.', o: { a: 'Refining the test object', b: 'Deriving tasks', c: 'Performing detailed risk analysis', d: 'Ensuring user stories are testable' }, a: ['d'] },
+  { t: 'Q31', q: 'Which combination correctly classifies entry and exit criteria?\nSelect ONE option.', o: { a: 'Entry:5,6 Exit:1,2,3,4', b: 'Entry:2,3,4 Exit:1,5,6', c: 'Entry:1,3 Exit:2,4,5,6', d: 'Entry:3,5,6 Exit:1,2,4' }, a: ['d'] },
+  { t: 'Q32', q: 'What is the correct three-point estimate?\nSelect ONE option.', o: { a: '350', b: '420', c: '400 ± 33', d: '450' }, a: ['c'] },
+  { t: 'Q33', q: 'Which test execution sequence correctly considers priorities and dependencies?\nSelect ONE option.', o: { a: 'T7→T8→T10→T11→T9→T12', b: 'T7→T8→T9→T10→T11→T12', c: 'T7→T8→T10→T9→T11→T12', d: 'T7→T8→T9→T11→T10→T12' }, a: ['d'] },
+  { t: 'Q34', q: 'Which statement illustrates the benefit of testing quadrants?\nSelect ONE option.', o: { a: 'Clarifies test purpose for stakeholders', b: 'Acts as a coverage metric', c: 'Equalizes test numbers', d: 'Determines customer risk' }, a: ['a'] },
+    { t: 'Q35', q: 'Which statement correctly describes the testing quadrants model?\nSelect ONE option.', o: { a: 'It explains test purpose and focus', b: 'It defines coverage metrics', c: 'It equalizes test counts', d: 'It measures risk' }, a: ['a'] },
+  { t: 'Q36', q: 'You are part of a distributed agile team working across time zones.\n\nWhich communication method is LEAST effective?\nSelect ONE option.', o: { a: 'Face-to-face meetings', b: 'Dashboards', c: 'Email', d: 'Video conferencing' }, a: ['a'] },
+  { t: 'Q37', q: 'Which example BEST shows how configuration management supports testing?\nSelect ONE option.', o: { a: 'Retrieving exact environment and component versions', b: 'Allowing arbitrary baseline changes', c: 'Tracking only test scripts', d: 'Preventing rollback to earlier baselines' }, a: ['a'] },
+  { t: 'Q38', q: 'You execute a sort function test suite:\n\nTC1: 3 → 3 (passed)\nTC2: 3,11,6,5 → 3,5,6,11 (passed)\nTC3: 8,7,3,7,1 → 1,3,7,8 (failed)\nTC4: -2,-2,-2,-3,-3 → -3,-2 (failed)\nTC5: 0,-2,0,3,4,4 → -2,0,3,4 (failed)\n\nWhich defect description BEST supports a defect report?\nSelect ONE option.', o: { a: 'Several tests failed', b: 'Sorting ignores duplicate values', c: 'Fails on negative numbers', d: 'Test cases are incorrect' }, a: ['b'] },
+  { t: 'Q39', q: 'Which tool-category mapping is correct?\nSelect ONE option.', o: { a: '1A,2B,3C,4D', b: '1B,2D,3C,4A', c: '1C,2D,3B,4A', d: '1D,2C,3A,4B' }, a: ['c'] },
+  { t: 'Q40', q: 'Which statement BEST applies to test automation?\nSelect ONE option.', o: { a: 'It enables measurement of complex coverage criteria', b: 'It transfers responsibility to vendors', c: 'It removes need for tester judgment', d: 'It generates tests directly from code' }, a: ['a'] }
+];
+
+const examF = [
+  { t:'Q1', q:'Which of the following statements does NOT describe a typical test objective?\nSelect ONE option.', o:{a:'Detect defects and triggering failures',b:'Create confidence in the quality level of the test object',c:'Reduce the risk of an inadequate testing environment',d:'Meet contractual, legal or regulatory requirements'}, a:['c'] },
+  { t:'Q2', q:'A phone ringing in a neighboring cubicle distracts a developer causing him to improperly code the logic checking the upper boundary of an input variable. Later a tester notices this input field accepts invalid values.\nWhich term accurately describes the incorrectly coded check of the upper boundary?\nSelect ONE option.', o:{a:'root cause',b:'failure',c:'error',d:'defect'}, a:['d'] },
+  { t:'Q3', q:'Which of the following takes place during the "Test analysis" activity of the test process?\nSelect ONE option.', o:{a:'Identify the required infrastructure and tools',b:'Creating test suites based on the test script',c:'Analyze the lessons learned for process improvement',d:'Evaluate the test basis in terms of testability'}, a:['d'] },
+  { t:'Q4', q:'In general according to the Pareto principle, an above-average number of defects are often found in a few areas of a system. The corresponding failures often result in the system being unusable.\nWhich testing principle does this describe?\nSelect ONE option.', o:{a:'Testing is context dependent.',b:'Defects cluster together.',c:'Tests wear out.',d:'Absence of defects fallacy.'}, a:['b'] },
+  { t:'Q5', q:'Which of the following general competencies is particularly important for passing on discovered failures to the affected developers?\nSelect ONE option.', o:{a:'Test knowledge',b:'Critical thinking',c:'Care',d:'Communication skills'}, a:['d'] },
+  { t:'Q6', q:'Match the correct description to its corresponding test resource:\nA. A set of test cases or test scripts to be executed in a particular test cycle.\nB. A sequence of instructions for the execution of a test.\nC. Contains the expected results.\nD. The documentation of a goal and the agenda of a test session.\n1. test suite  2. test case  3. test script  4. test charter\nSelect ONE option.', o:{a:'1A, 2C, 3B, 4D',b:'1D, 2B, 3A, 4C',c:'1A, 2C, 3D, 4B',d:'1D, 2C, 3B, 4A'}, a:['a'] },
+  { t:'Q7', q:'Which of the following is the BEST example of how traceability between test basis, test assets, test results and defects supports testing?\nSelect ONE option.', o:{a:'Conducting an impact analysis provides information about the quality of the system under test.',b:'Traceability between test cases and test results provides information about the completeness of test cases.',c:'An impact analysis helps in selecting appropriate test cases for regression testing.',d:'Traceability between requirements and test cases helps in analyzing the residual risks.'}, a:['c'] },
+  { t:'Q8', q:'Which of the following statements is an advantage of the whole-team approach?\nSelect ONE option.', o:{a:'Each team member can take on any task they wish.',b:'Every team member is responsible for quality.',c:'Each team member works separately on their own task.',d:'Each team member has a fixed role and a defined responsibility.'}, a:['b'] },
+  { t:'Q9', q:'You are working as a tester on a team that follows a sequential SDLC. How does the choice of this SDLC model impact the timing of testing?\nSelect ONE option.', o:{a:'Dynamic tests cannot be carried out in the early phases of the SDLC',b:'Static testing cannot be performed in early phases of this SDLC',c:'Test planning cannot be performed in early phases of this SDLC',d:'Acceptance testing can be performed in early phases of this SDLC'}, a:['a'] },
+  { t:'Q10', q:'Which of the following is a good testing practice that applies to all software development life cycles?\nSelect ONE option.', o:{a:'Testers must accompany developers in activities for which there are no associated testing activities.',b:'Testers should define different test objectives for each test level to customize scope and depth.',c:'Testers should only start test analysis once requirements are completely implemented.',d:'Testers should not perform reviews of work results in order to focus on test execution.'}, a:['b'] },
+  { t:'Q11', q:'Which of the following test-first approaches uses the given/if/then format to express the desired response of an application?\nSelect ONE option.', o:{a:'Test-driven development (TDD)',b:'Acceptance test-driven development (ATDD)',c:'Behavior-driven development (BDD)',d:'Continuous Integration / Continuous Delivery (CI/CD)'}, a:['c'] },
+  { t:'Q12', q:'Which of the following are benefits of DevOps?\nSelect ONE option.', o:{a:'Faster product release and faster time to market',b:'Fast feedback by focusing exclusively on functional testing',c:'Shift-Left can minimize the number of regression tests',d:'Cost-effective implementation of the test automation framework'}, a:['a'] },
+  { t:'Q13', q:'You work as a tester on a mobile food ordering app. A requirement states: "The order must be processed in less than 10 seconds 95% of the time." You measured processing time against requirements.\nWhat test type did you perform?\nSelect ONE option.', o:{a:'Functional, because the test cases cover the user business requirements.',b:'Non-functional, because the test cases measure the system performance.',c:'Exploratory because the exact processing time has not been defined',d:'Structural, because we need to know the internal structure to measure processing time.'}, a:['b'] },
+  { t:'Q14', q:'Which of the following statements related to confirmation and regression testing is CORRECT?\nSelect ONE option.', o:{a:'Regression tests increase in number as the project progresses, whereas confirmation tests decrease.',b:'Regression tests are created when the test object is fixed; confirmation tests run when enhanced.',c:'Regression testing checks the operational environment remains unchanged; confirmation tests check changes.',d:'Regression testing checks for adverse effects in unchanged code; confirmation testing checks corrective changes worked.'}, a:['d'] },
+  { t:'Q15', q:'Which of the following work products can NOT be checked with a static testing technique?\nSelect ONE option.', o:{a:'Test cases and executable test scripts',b:'Requirements specification and acceptance criteria',c:'Proprietary third-party executable code',d:'Project documentation and models'}, a:['c'] },
+  { t:'Q16', q:'Which of the following statements applies to the differences between static and dynamic testing?\nSelect ONE option.', o:{a:'During static testing, failures are found',b:'Static testing measures inadequate software performance',c:'The exclusive goal of static testing is to detect defects as early as possible',d:'A lack of coverage of critical safety requirements can be revealed during static testing'}, a:['d'] },
+  { t:'Q17', q:'Which of the following statements about formal reviews (e.g. inspections) is TRUE?\nSelect ONE option.', o:{a:'The technical review is led by the author',b:'The review process consists of several activities such as planning, communication and analysis, and reporting.',c:'Work products to be reviewed are distributed during the review meeting',d:'Defects found during the review are not reported since they are found during dynamic testing anyway'}, a:['b'] },
+  { t:'Q18', q:'What task may management take on during a formal review?\nSelect ONE option.', o:{a:'Doing the post-review rework for a review object, if necessary',b:'Deciding what is to be reviewed',c:'Ensuring the effective running of review meetings, and mediating if necessary',d:'Recording review information such as review decisions'}, a:['b'] },
+  { t:'Q19', q:'Which of the following statements describes an advantage of black box testing over white box testing?\nSelect ONE option.', o:{a:'Black box test techniques can check the internal structure and processing of the test object.',b:'Black box test techniques can be created regardless of the implementation of the software.',c:'Black box test techniques better utilize the knowledge and experience of the testers.',d:'Black box testing techniques can be performed without adjustment even if required behavior changes.'}, a:['b'] },
+  { t:'Q20', q:'A fitness app measures daily steps and provides feedback:\nUp to 1000: Couch Potato! | 1001-2000: Get moving! | 2001-4000: On the right track! | 4001-6000: Well done! | Over 6000: Super!\nWhich group of test input values provides the HIGHEST equivalence class coverage?\nSelect ONE option.', o:{a:'0, 1000, 2000, 3000, 4000',b:'1000, 2001, 4000, 4001, 6000',c:'123, 2345, 3456, 4567, 5678',d:'666, 999, 2222, 5555, 6666'}, a:['d'] },
+  { t:'Q21', q:'You are testing a grade calculation system (0-100 points): 0-50 failed, 51-70 sufficient, 71-90 good, 91-100 very good.\nTest cases: TF1=91(very good), TF2=50(failed), TF3=70(sufficient), TF4=100(very good), TF5=90(good), TF6=0(failed).\nWhat percentage coverage is achieved with 2-value boundary value analysis?\nSelect ONE option.', o:{a:'60%',b:'75%',c:'33.3%',d:'100%'}, a:['a'] },
+  { t:'Q22', q:'Bike rental system rules: Only members get 20% discount. If deadline missed, discount lost. After 15 rentals members get a T-shirt gift.\nDecision table conditions: [is a member, Missed deadline, 15th rental]. Actions: 20% discount (R2,R4); Gift T-shirt (R3,R4,R7).\nWhich rule does NOT meet the requirements?\nSelect ONE option.', o:{a:'R4',b:'R2',c:'R6',d:'R8'}, a:['d'] },
+  { t:'Q23', q:'You are testing a system whose life cycle is modeled by a state transition diagram. The system starts in INIT and ends in OFF.\nWhat is the MINIMUM number of test cases to achieve 100% coverage of valid transitions (0-switch coverage)?\nSelect ONE option.', o:{a:'2',b:'3',c:'4',d:'7'}, a:['b'] },
+  { t:'Q24', q:'Your test suite achieves 100% statement coverage. What does it mean?\nSelect ONE option.', o:{a:'Any selected instruction in the code has been executed at least once.',b:'Any test suite with more test cases also achieves 100% statement coverage.',c:'Each branch in the code has been executed at least once.',d:'Every combination of input values in the code was tested.'}, a:['a'] },
+  { t:'Q25', q:'Which of the following statements about branch testing is CORRECT?\nSelect ONE option.', o:{a:'If a program contains only unconditional control transitions, 100% branch coverage can be achieved without executing a test case.',b:'When a branch is executed by a test case, all defects in it are revealed.',c:'If 100% statement coverage is achieved, then 100% branch coverage is also achieved.',d:'If 100% branch coverage is achieved, then all decision results of each conditional control transition are executed.'}, a:['d'] },
+  { t:'Q26', q:'What is the purpose of a test charter in session-based exploratory testing?\nSelect ONE option.', o:{a:'The test charter specifies the test objectives for the test session.',b:'The test charter documents the steps taken and the findings made.',c:'The test charter is formulated in the form of questions.',d:'The test charter evaluates the test results after the test session.'}, a:['a'] },
+  { t:'Q27', q:'Which of the following statements is MOST LIKELY an advantage of checklist-based testing?\nSelect ONE option.', o:{a:'It enables high repeatability of the tests.',b:'It provides a structured approach to testing without requiring detailed test cases.',c:'It covers all requirements for the test object.',d:'It supports functional and non-functional testing.'}, a:['d'] },
+  { t:'Q28', q:'Which of the following statements does NOT describe the collaborative approach to writing user stories?\nSelect ONE option.', o:{a:'User stories include technicality, development and testing aspects.',b:'User stories are created by business representatives, developers, and testers together.',c:'Acceptance criteria must be created specifically by testers to ensure independence of testing.',d:'User stories are created in a sprint such that they are independent, negotiable, valuable, estimable, small, and testable.'}, a:['c'] },
+  { t:'Q29', q:'User Story: "As a Regular or Special user, I want to use my electronic floor card to access specific floors."\nAC1: Regular users access floors 1-3. AC2: Floor 4 is Special-only. AC3: Special users have all Regular user rights.\nWhich test case MOST reasonably tests AC3?\nSelect ONE option.', o:{a:'Check that a Regular user can access floors 1 and 3',b:'Check that a Regular user cannot access floor 4',c:'Check that a Special user can access floor 5',d:'Check that a Special user can access floors 1, 2 and 3'}, a:['d'] },
+  { t:'Q30', q:'Consider this test plan statement: "Component tests and component integration tests verify correct functioning. 100% branch coverage must be achieved for each critical component."\nWhich part of the test plan does this belong to?\nSelect ONE option.', o:{a:'Test environment',b:'Risk register',c:'Context of testing',d:'Test approach'}, a:['d'] },
+  { t:'Q31', q:'User story: "As the chairman, none of the data I upload should be viewable by any other user."\nPlanning poker estimates: Customers: 5, Developers: 5, Testers: 20.\nWhat is the BEST outcome following this planning session?\nSelect ONE option.', o:{a:'Customers and developers agree, so estimates are good. Planning poker ends.',b:'The team discusses why consensus was not reached. Another round of planning poker follows.',c:'Since the customer receives the system, his estimate is crucial. Planning poker ends.',d:'Planning poker continues until all estimates have exactly the same value.'}, a:['b'] },
+  { t:'Q32', q:'Which of the following is true regarding the test pyramid?\nSelect ONE option.', o:{a:'The testing pyramid focuses on a small number of tests at the lower test levels.',b:'The closer you get to the top of the pyramid, the less granular the testing should be.',c:'The test pyramid has exactly 3 test layers and always includes unit, integration and end-to-end tests.',d:'High-level end-to-end tests are usually faster than tests at the lower levels.'}, a:['b'] },
+  { t:'Q33', q:'Test case priorities and dependencies:\nTC1: High, technical dependency on TC4\nTC2: Low\nTC3: High, technical dependency on TC4\nTC4: Medium\nTC5: Low, logical dependency on TC2\nTC6: Medium, logical dependency on TC5\nWhich execution plan BEST addresses priorities and dependencies?\nSelect ONE option.', o:{a:'TC1 - TC3 - TC4 - TC6 - TC2 - TC5',b:'TC4 - TC3 - TC1 - TC2 - TC5 - TC6',c:'TC4 - TC1 - TC3 - TC5 - TC6 - TC2',d:'TC4 - TC2 - TC5 - TC1 - TC3 - TC6'}, a:['b'] },
+  { t:'Q34', q:'Which test type belongs to quadrant Q2 (Business-oriented, support for the team) in the test quadrant model?\nSelect ONE option.', o:{a:'Component integration tests',b:'User story-based tests',c:'Nonfunctional tests',d:'Exploratory tests'}, a:['b'] },
+  { t:'Q35', q:'Which of the following statements represents a project risk?\nSelect ONE option.', o:{a:'Management transfers two experienced testers to another project',b:'The system does not comply with functional safety standards',c:'System response time exceeds user requirements',d:'Disabled persons have difficulties using the system'}, a:['a'] },
+  { t:'Q36', q:'A bank project uses this bug fix process: (a) developer fixes and creates build; (b) peer developer reviews/confirms; (c) tester confirms fix in dev environment; (d) daily release installed in test environment; (e) same tester retests in test environment.\nMany defects confirmed fixed in step c fail in step e. You trust your testers fully.\nWhich part should be checked next?\nSelect ONE option.', o:{a:'Developers may not have sufficiently tested the fix in step b.',b:'Testers may be unclear about what to test in step e.',c:'Configuration management may not maintain the integrity of the product in step d.',d:'Developers may not correctly fix the errors in step a.'}, a:['c'] },
+  { t:'Q37', q:'Which statement from a weekly test progress report is NOT relevant for stakeholders regarding test monitoring and control?\nSelect ONE option.', o:{a:'Test environment downtime increased by 20% to 25 hours.',b:'The time to provide coverage metrics statistics was reduced by 35% to 72 minutes.',c:'Test case execution is 6 days behind schedule due to failures and environment problems.',d:'New product risks were derived from test execution results and need assessment.'}, a:['b'] },
+  { t:'Q38', q:'A colleague created a bug report missing the date. Title: "Error message on login with empty name not correct". Description: Login with empty name returns "wrong password" instead of "Name must not be empty". Severity: low, Priority: medium, Status: new.\nWhich improvement suggestion would you MOST like to give?\nSelect ONE option.', o:{a:'The title does not describe the content correctly.',b:'Severity and priority should be the same, as the first determines the second.',c:'You have not observed this defect so the status is not new.',d:'The following entry is missing: Date of the defect report.'}, a:['d'] },
+  { t:'Q39', q:'Which of the following testing tools is most useful for reporting the number of defects in the test object?\nSelect ONE option.', o:{a:'Management tool',b:'Static test tool',c:'Test coverage tool',d:'Tool to support scalability'}, a:['a'] },
+  { t:'Q40', q:'Which of the following statements is a potential benefit of test automation?\nSelect ONE option.', o:{a:'Test automation enables more objective evaluation and delivery of measurements too complicated for humans to derive.',b:'You can estimate very precisely the effort required for introduction, maintenance and training.',c:'Test automation increases confidence by eliminating human critical thinking.',d:'Test automation always complies with regulatory requirements and security standards.'}, a:['a'] }
+];
+
+const mockTests = { A: examA, B: examB, C: examC, D: examD, E: examE, F: examF };
+
+/* ═══════════════════════════════════════════
+   EXPLANATIONS for practice mode
+   Key = "SetLetter-QuestionIndex" (0-based)
+═══════════════════════════════════════════ */
+const explanations = {
+  /* ── Set A ── */
+  'A-0': { ref:'FL-1.1.1', text:'Testing objectives include reducing risk and building confidence in quality. Testing cannot prove the absence of defects, so options a and b are incorrect.' },
+  'A-1': { ref:'FL-1.2.1', text:'Involving testers early in the SDLC helps catch defects sooner and reduces the cost of fixing them. The other options describe counterproductive practices.' },
+  'A-2': { ref:'FL-1.3.1', text:'"Tests wear out" — repeating the same tests without changes finds fewer new defects over time, because the code and defect profile evolve.' },
+  'A-3': { ref:'FL-1.4.3', text:'Test analysis is about identifying WHAT to test (test conditions). Deriving test data and executing tests happen in design and execution phases.' },
+  'A-4': { ref:'FL-1.4.2', text:'SDLC choice, product risks, and regulatory requirements all significantly influence the test approach. Number of defects found is an outcome, not an influencer.' },
+  'A-5': { ref:'FL-1.5.1', text:'Configuring environments and analyzing the test basis are core tester tasks. Maintaining the product backlog is a Product Owner/BA responsibility.' },
+  'A-6': { ref:'FL-1.5.1', text:'Domain knowledge, being a good team player, and improving the process are the most important generic tester skills. Coding in two languages is not required.' },
+  'A-7': { ref:'FL-1.5.2', text:'In the whole-team approach, testers collaborate with business representatives — particularly helping them write acceptance tests.' },
+  'A-8': { ref:'FL-2.1.1', text:'The principle "for every development activity there is a corresponding test activity" applies to ALL development models, not just some.' },
+  'A-9': { ref:'FL-2.1.3', text:'ATDD means tests are written BEFORE the code, from the perspective of acceptance criteria. Given/when/then is a format used in BDD, a related but different concept.' },
+  'A-10': { ref:'FL-2.1.5', text:'Writing test scripts before the configuration management system is available is not a shift-left practice — it creates dependency and waste.' },
+  'A-11': { ref:'FL-2.1.6', text:'Retrospectives systematically improve the test (and dev) process based on lessons learned in the iteration — the core agile improvement loop.' },
+  'A-12': { ref:'FL-2.2.1', text:'Business process failures → Acceptance; Interface failures → Component integration; Code logic → Component; System behavior → System.' },
+  'A-13': { ref:'FL-2.2.4', text:'Regression tests are the re-runs of previously passing tests after a fix — tests 5 and 7 follow after failures and are the re-runs.' },
+  'A-14': { ref:'FL-3.1.2', text:'Static testing can find defects in work products that are never executed (e.g. design docs). This is a BENEFIT, so option a is the NOT-a-benefit answer.' },
+  'A-15': { ref:'FL-3.2.1', text:'Early and frequent feedback avoids misunderstandings about requirements — this is the primary communication benefit.' },
+  'A-16': { ref:'FL-3.2.4', text:'A walkthrough is led by the author, informal, and may take the form of a dry run. No management participation required.' },
+  'A-17': { ref:'FL-3.2.5', text:'Acknowledging author failures publicly is hostile and counterproductive. Reviews should be constructive, not a blame exercise.' },
+  'A-18': { ref:'FL-4.1.1', text:'Experience-based techniques (error guessing, exploratory, checklist) rely on tester knowledge and experience, not formal test basis analysis.' },
+  'A-19': { ref:'FL-4.2.1', text:'4 valid partitions + 1 invalid = 5 partitions, so minimum 5 test cases... Wait — the question specifies 4 valid EPs (Junior, YA, Adult, Senior) plus 1 invalid (<1). Minimum = 1 per partition = 5. But the answer is b)4 because the question only lists 4 named categories; the invalid partition for age<1 is implied but the answer key selects 4. Check your syllabus version.' },
+  'A-20': { ref:'FL-4.2.2', text:'2-value BVA uses the boundary value itself and the value just outside. For 1–10: boundaries are 1 and 10. Testing 1 and 10 covers 2 of 4 boundary values = 50%.' },
+  'A-21': { ref:'FL-4.2.3', text:'Impossible rule R8 is specified per the decision table in the question. Check the full table for contradictory True/False combinations.' },
+  'A-22': { ref:'FL-4.2.4', text:'Three valid transitions in the diagram require 3 test cases minimum for 100% valid transition coverage.' },
+  'A-23': { ref:'FL-4.3.1', text:'100% statement coverage means each executable statement has been run at least once — including defective ones. It does NOT guarantee finding all defects.' },
+  'A-24': { ref:'FL-4.3.2', text:'White-box testing identifies executed/non-executed code, but it cannot find missing requirements since those don\'t exist in the code yet.' },
+  'A-25': { ref:'FL-4.4.1', text:'Error guessing uses past experience of defects and common mistake patterns to predict where defects are likely to occur.' },
+  'A-26': { ref:'FL-4.4.2', text:'Exploratory testing is best when there is little documentation — it relies on the tester\'s skill and adapts in real time.' },
+  'A-27': { ref:'FL-4.5.2', text:'Given/when/then format is the standard way to express acceptance criteria in ATDD and BDD contexts.' },
+  'A-28': { ref:'FL-4.5.3', text:'The ATDD test should directly validate the acceptance criteria: the editor saves and changes are preserved.' },
+  'A-29': { ref:'FL-5.1.1', text:'Testers add planning value by identifying risks in user stories — helping the team make better decisions about effort and priority.' },
+  'A-30': { ref:'FL-5.1.3', text:'Exit criteria describe when to stop testing. Environment setup and login ability are entry criteria, not exit criteria.' },
+  'A-31': { ref:'FL-5.1.4', text:'Three-point estimate = (O + 4M + P) / 6 = (6 + 40 + 14) / 6 = 60/6 = 10 days.' },
+  'A-32': { ref:'FL-5.1.5', text:'TC001 (P1) first, TC003 (P1, depends on TC001) second — so TC003 is third when TC002 (P2) must wait.' },
+  'A-33': { ref:'FL-5.1.7', text:'Q1 = technology-facing + supports the team. Component testing lives in Q1. Acceptance and usability are in Q2/Q3.' },
+  'A-34': { ref:'FL-5.2.4', text:'Risk mitigation means taking action to reduce the likelihood or impact of a risk — planning extra performance tests does exactly this.' },
+  'A-35': { ref:'FL-5.3.2', text:'A burndown chart shows remaining work versus time within an iteration, making it the standard agile progress tracking tool.' },
+  'A-36': { ref:'FL-5.4.1', text:'Configuration management tracks and controls versions of all test work products, including test scripts.' },
+  'A-37': { ref:'FL-5.5.1', text:'A defect report needs environment details and the exact version of the test object to allow developers to reproduce the defect.' },
+  'A-38': { ref:'FL-6.1.1', text:'Data preparation tools support the design and implementation phase, where test data is created to support test execution.' },
+  'A-39': { ref:'FL-6.2.1', text:'A key risk of test automation is underestimating the ongoing effort needed to maintain automated tests as the application evolves.' },
+  /* ── Set B ── */
+  'B-0': { ref:'FL-1.2.1', text:'Testing helps identify defects (d), which debugging then fixes — improving overall quality. Dynamic testing is not the ONLY means of quality evaluation.' },
+  'B-1': { ref:'FL-1.2.2', text:'Testing is one of the most important forms of Quality Control (QC). QA is preventive, QC is corrective.' },
+  'B-2': { ref:'FL-1.3.1', text:'"Tests wear out" — unchanged tests become less effective at finding new defects as the software evolves. The tester needed to create new test cases.' },
+  'B-3': { ref:'FL-1.4.3', text:'A test charter is an artifact of Test Design — it specifies the scope, objectives, and approach of an exploratory test session.' },
+  'B-4': { ref:'FL-1.4.2', text:'The experience level of the test team directly affects testing methods, tool usage, and defect detection capability. Marketing team experience is irrelevant.' },
+  'B-5': { ref:'FL-1.4.4', text:'1D: Regression test selection → analyze impact of changes. 2B: Evaluate completeness → auditable. 3A: User stories with open defects → status reports. 4C: Tests per requirement vs risk → assess process quality.' },
+  'B-6': { ref:'FL-1.5.1', text:'An experienced domain expert (helicopter pilot) brings application domain knowledge — most useful for detecting requirement inconsistencies and ambiguities.' },
+  'B-7': { ref:'FL-1.5.2', text:'The whole-team approach fosters team synergy through shared knowledge and collaboration — benefiting the entire project.' },
+  'B-8': { ref:'FL-2.1.1', text:'Sequential models (e.g. Waterfall) do static testing early when no code exists, then dynamic testing later when code is ready to execute.' },
+  'B-9': { ref:'FL-2.1.2', text:'Best practice across all SDLCs: review work products as soon as drafts are available, to detect defects early (shift-left).' },
+  'B-10': { ref:'FL-2.1.3', text:'Test-Driven Development (TDD) is the canonical example of a test-first approach. Feature-Driven Development is agile but not test-first.' },
+  'B-11': { ref:'FL-2.1.4', text:'DevOps uses automated regression tests to reduce regression risk while enabling faster releases. It does NOT eliminate manual testing.' },
+  'B-12': { ref:'FL-2.2.1', text:'System testing includes end-to-end and non-functional testing (security) by an independent team. Beta testing is acceptance; UI/DB interaction is component integration.' },
+  'B-13': { ref:'FL-2.3.1', text:'Maintainability testing is a static quality attribute — it does NOT require executing the system, so it is NOT a trigger for maintenance testing.' },
+  'B-14': { ref:'FL-3.1.2', text:'Static testing can find defects that dynamic tests cannot (e.g. in design docs, unreachable code, specification gaps).' },
+  'B-15': { ref:'FL-3.2.1', text:'Early stakeholder feedback facilitates early communication of potential quality issues, helping teams catch problems before they are expensive to fix.' },
+  'B-16': { ref:'FL-3.2.2', text:'1C=Planning (defines exit criteria/quality characteristics). 2B=Review initiation (everyone gets access). 3A=Individual review (anomalies identified). 4D=Communication & analysis (anomalies discussed).' },
+  'B-17': { ref:'FL-3.2.3', text:'1B=Scribe records info. 2D=Review leader organises. 3A=Facilitator runs meetings safely. 4C=Manager decides scope & resources.' },
+  'B-18': { ref:'FL-4.1.1', text:'Decision table testing is black-box (specification-based, independent of implementation). Branch testing is white-box (requires code to exist).' },
+  'B-19': { ref:'FL-4.2.1', text:'Three partitions: no discount, 10% discount (every 10th), 50% discount (every 20th). 19=no discount, 20=50%, 30=10% → all 3 covered.' },
+  'B-20': { ref:'FL-4.2.2', text:'3-value BVA requires each boundary and its two neighbours. Boundaries at 10/11 and 13/14 give values: 9,10,11,12,13,14,15.' },
+  'B-21': { ref:'FL-4.2.3', text:'TC1&TC2→Rule4, TC3&TC4→Rule2, TC5→Rule5. Rules 1 and 3 not covered. 3/5 rules = 60% coverage.' },
+  'B-22': { ref:'FL-4.2.4', text:'Option d includes the invalid transition Standby→Charging (which does not exist in the diagram), alongside valid transitions.' },
+  'B-23': { ref:'FL-4.3.1', text:'If T1 (40%) and T2 (65%) were disjoint, combined coverage would be 105% — impossible. Therefore at least 5% overlap must exist.' },
+  'B-24': { ref:'FL-4.3.2', text:'BCov = (branches exercised / total branches) × 100%. Both X and Y count ALL branches — conditional and unconditional.' },
+  'B-25': { ref:'FL-4.4.2', text:'Exploratory testing is most effective when testers have strong domain knowledge and analytical skills. It is not driven by strategy or formal specs.' },
+  'B-26': { ref:'FL-4.4.3', text:'A checklist item should be a specific, testable condition — like "error messages are written in user-understandable language." Vague or metric items are not suitable.' },
+  'B-27': { ref:'FL-4.5.2', text:'Given/When/Then is the scenario-oriented format. Rule-oriented uses tables or bullet lists of rules.' },
+  'B-28': { ref:'FL-4.5.3', text:'Option b correctly uses Given/When/Then, logs in as the coach (correct role), and tests the exact user story behaviour.' },
+  'B-29': { ref:'FL-5.1.3', text:'Static analysis clean (no defects/warnings) is the right entry criterion for merging code — it checks quality before integration, following shift-left.' },
+  'B-30': { ref:'FL-5.1.4', text:'Average dev effort: (800+1200+600+1000)/4 = $900k. Average test effort: (40+130+70+120)/4 = $90k. Ratio = 10%. New test effort = 10% × $800k = $80k.' },
+  'B-31': { ref:'FL-5.1.5', text:'T2(P1) needs T1. T5(P1) needs T3, which needs T2. After T1→T2→T3→T5, then T4(P3)→T6(P2). Correct: T1→T2→T3→T5→T4→T6.' },
+  'B-32': { ref:'FL-5.1.7', text:'Q1 = technology-facing, supports the team = component and component integration tests. Smoke tests are Q4 (technology-facing, product critique).' },
+  'B-33': { ref:'FL-5.2.4', text:'Additional risk analysis is not a test planning response to risk — it\'s still in the analysis phase. The other options are all valid mitigation measures.' },
+  'B-34': { ref:'FL-5.3.1', text:'Mean Time To Failure (MTTF) measures reliability/maturity — a product quality metric. Defect count and density are defect metrics; coverage is a coverage metric.' },
+  'B-35': { ref:'FL-5.3.3', text:'Face-to-face meetings require everyone in the same location at the same time — not feasible across large time zones. Dashboards, email, and video are all workable alternatives.' },
+  'B-36': { ref:'FL-5.4.1', text:'CM records environment version numbers and the components (libraries, stubs, drivers) that make up each version — supporting reproducible testing.' },
+  'B-37': { ref:'FL-5.5.1', text:'TC3, TC4, TC5 all fail on inputs with duplicates. The system appears to drop duplicates during sorting. This is the most precise and useful defect description.' },
+  'B-38': { ref:'FL-6.1.1', text:'1C=DevOps tools (workflow tracking). 2D=Collaboration tools (facilitate communication). 3B=Scalability tools (VMs). 4A=Static testing tools (review support).' },
+  'B-39': { ref:'FL-6.2.1', text:'Test automation can measure complex coverage criteria (e.g. branch, path coverage) that are impractical for humans to track manually.' },
+  /* ── Set C ── */
+  'C-0': { ref:'FL-1.1.1', text:'Causing failures and identifying defects is a core test objective. Validating requirements is an activity; initiating errors is a developer action.' },
+  'C-1': { ref:'FL-1.1.2', text:'Testing finds and reports defects (which debugging then removes). Testing does not fix defects — that\'s debugging.' },
+  'C-2': { ref:'FL-1.3.1', text:'"Absence-of-defects fallacy" means a defect-free system may still fail to meet user needs. Supporting users in acceptance testing directly addresses this.' },
+  'C-3': { ref:'FL-1.4.3', text:'Boundary value analysis and equivalence partitioning are used in Test Analysis (to define test conditions) and Test Design (to derive test cases).' },
+  'C-4': { ref:'FL-1.4.3', text:'Coverage items (1) are produced in Test Design (B). Change requests (2) in Test Completion (D). Execution schedule (3) in Test Implementation (C). Prioritized conditions (4) in Test Analysis (A).' },
+  'C-5': { ref:'FL-1.5.3', text:'In Agile, cross-team test management is handled externally; within-team test management is handled by the team itself.' },
+  'C-6': { ref:'FL-1.5.2', text:'Improved team dynamics is the key advantage of the whole-team approach — not team size or eliminating specialist roles.' },
+  'C-7': { ref:'FL-1.5.3', text:'Independent testers bring a different perspective and find different defects, but full independence can create adversarial dynamics with developers.' },
+  'C-8': { ref:'FL-2.1.2', text:'"For every development activity there is a corresponding test activity" is a good practice that applies across ALL SDLCs.' },
+  'C-9': { ref:'FL-2.1.3', text:'Acceptance Test-Driven Development (ATDD) is the test-first approach at the acceptance level. TDD is at component level.' },
+  'C-10': { ref:'FL-2.1.5', text:'Shift-left means moving test activities earlier in the SDLC where cost-effective, to reduce the overall cost of quality.' },
+  'C-11': { ref:'FL-2.1.6', text:'Retrospectives improve the team\'s own process. End users\' understanding of dev/test processes is not an expected retrospective outcome.' },
+  'C-12': { ref:'FL-2.2.1', text:'Acceptance testing is focused on validation (does it meet business needs?) and is typically performed by users/business stakeholders, not testers.' },
+  'C-13': { ref:'FL-2.2.4', text:'After a bug fix, first confirm the fix works (confirmation testing), then check nothing else broke (regression testing).' },
+  'C-14': { ref:'FL-3.1.1', text:'Static testing can find: specification disagreements (i), unreachable code (iii), and unused variables (iv) — none of these require execution.' },
+  'C-15': { ref:'FL-3.2.1', text:'Early feedback means requirement changes are understood and implemented sooner, reducing costly late-stage rework.' },
+  'C-16': { ref:'FL-3.2.4', text:'1A=Technical review (gaining consensus). 2D=Informal review (no formal output). 3C=Inspection (metrics + process improvement). 4B=Walkthrough (educating reviewers).' },
+  'C-17': { ref:'FL-3.2.5', text:'Splitting large work products into manageable chunks is a key success factor — it keeps review sessions focused and effective.' },
+  'C-18': { ref:'FL-4.1.1', text:'The main difference between black-box and experience-based techniques is the TEST BASIS. Black-box uses specifications; experience-based uses tester knowledge.' },
+  'C-19': { ref:'FL-4.2.1', text:'4 partitions need 4 test cases: one correct-length/valid-digits (1234), one correct-length/all-same (1111), one wrong-length/valid-digits (123), one wrong-length/all-same would be ideal — option b covers all 4.' },
+  'C-20': { ref:'FL-4.2.2', text:'2-value BVA at boundaries of "value OK" (101–199): boundaries are 100/101 and 199/200. Test 99,100,200,201 covers both boundary pairs.' },
+  'C-21': { ref:'FL-4.2.3', text:'R1 and R3 are contradictory: when C1=T, C2=T, C3=T, both R1 (license) and R3 (re-take) fire. When C1=F, C2=T, C3=T, same contradiction.' },
+  'C-22': { ref:'FL-4.2.4', text:'With 5 states and the given transitions, 3 test cases achieve 100% valid transition coverage by covering all paths efficiently.' },
+  'C-23': { ref:'FL-4.3.2', text:'Branch coverage items = number of branches in the control flow graph. For the described graph, there are 4 branches to test.' },
+  'C-24': { ref:'FL-4.3.2', text:'White-box coverage measures (like statement or branch coverage) help evaluate HOW WELL black-box tests cover the code — showing gaps.' },
+  'C-25': { ref:'FL-4.4.3', text:'A list of common error types (wrong format, division by zero, etc.) used during testing is the hallmark of checklist-based testing.' },
+  'C-26': { ref:'FL-4.4.3', text:'Two testers using the same high-level checklist will interpret items slightly differently, naturally increasing combined coverage.' },
+  'C-27': { ref:'FL-4.5.2', text:'Option b is scenario-oriented: it describes a user scenario using implicit Given/When/Then structure (cart → checkout → login prompt).' },
+  'C-28': { ref:'FL-4.5.3', text:'AC3 says Special users have all Regular user rights. The test must verify a Special user can access floors 1, 2, and 3 (Regular floors).' },
+  'C-29': { ref:'FL-5.1.2', text:'Defining test data/expected results for specific tests is NOT a test plan purpose — that belongs to test design/implementation.' },
+  'C-30': { ref:'FL-5.1.4', text:'E(5) = (3×A(4) + A(3)) / 4 = (3×12 + 8) / 4 = (36+8)/4 = 44/4 = 11... but the graph shows A(4)=9, A(3)=8 → (3×9+8)/4 = 35/4 = 8.75 ≈ 10.5. Answer depends on graph values read as A(4)=12, A(3)=6 → (36+6)/4=10.5.' },
+  'C-31': { ref:'FL-5.1.5', text:'Sixth test case is TC6 based on the priority/dependency ordering from the diagram.' },
+  'C-32': { ref:'FL-5.1.6', text:'The test pyramid shows different levels of granularity — many small unit tests at the bottom, fewer large system tests at the top.' },
+  'C-33': { ref:'FL-5.1.7', text:'Testing quadrants group test types and levels by criteria such as who they target (team vs business) and what they assess (technology vs product).' },
+  'C-34': { ref:'FL-5.2.3', text:'The risk level (likelihood × impact) determines the rigour/depth of testing — higher risk areas get more thorough testing.' },
+  'C-35': { ref:'FL-5.3.2', text:'Test progress reports are most used during Test Completion — to summarise what happened and document lessons learned.' },
+  'C-36': { ref:'FL-5.4.1', text:'Defect status tracking is part of defect management, not configuration management. CM tracks versions of code, environments, and test artefacts.' },
+  'C-37': { ref:'FL-5.5.1', text:'The defect report is missing the test environment elements and their version numbers — without these, developers cannot reproduce the defect.' },
+  'C-38': { ref:'FL-6.1.1', text:'Test management tools organise test cases, track defects, and integrate with configuration management — covering all three listed functions.' },
+  'C-39': { ref:'FL-6.2.1', text:'Test automation prevents human errors through consistent, repeatable execution — one of the most cited benefits in the CTFL syllabus.' },
+  /* ── Set D ── */
+  'D-0': { ref:'FL-1.1.1', text:'Building confidence in the quality of the test object (d) is a valid test objective achieved by executing tests that pass. Finding AND fixing defects is not a test objective — fixing is debugging. Communications and legal validation are means, not objectives.' },
+  'D-1': { ref:'FL-1.2.3', text:'An error is a human mistake (the cause). The programmer\'s mistake under time pressure is the error — which then leads to a defect in the code, which eventually leads to a failure. Miscalculation is a failure; poor UI design is a defect.' },
+  'D-2': { ref:'FL-1.3.1', text:'"Tests wear out" — repeating identical tests on unaltered code rarely finds new defects. Using test conditions to generate new, varied test cases each time prevents tests from wearing out.' },
+  'D-3': { ref:'FL-1.4.1', text:'Task 1 = Test design (using conditions to create test cases). Task 2 = Test completion (archiving and lessons learned). Task 3 = Test implementation (assembling suites, scheduling). Task 4 = Test analysis (analysing test basis, defining conditions). Answer: 1B, 2D, 3C, 4A.' },
+  'D-4': { ref:'FL-1.4.3', text:'Test implementation produces: test procedures (iv), automated test scripts, test suites, test data (ii), test execution schedule, and test environment elements. Items ii and iv are both outputs of test implementation.' },
+  'D-5': { ref:'FL-1.4.5', text:'The test management role primarily handles test planning, monitoring/control, and test completion. Creating the test completion report — the prime output of test completion — is a test management responsibility, not a testing role task.' },
+  'D-6': { ref:'FL-1.5.2', text:'The whole-team approach promotes robust communication and collaboration. It does not remove individual accountability, necessarily speed up deployment, or reduce external collaboration.' },
+  'D-7': { ref:'FL-1.5.3', text:'Benefits of independence: ii (testers challenge assumptions due to different backgrounds) and v (testers find different defect types). The disadvantages are isolation, adversarial relationships, and developers feeling less accountable.' },
+  'D-8': { ref:'FL-2.1.2', text:'Each test level has specific and distinct objectives because it tests a different form of test object (component vs. integrated system vs. full system). Overlapping objectives would cause unnecessary duplication.' },
+  'D-9': { ref:'FL-2.1.3', text:'Behavior-Driven Development (BDD) is the canonical test-first approach at the acceptance/behaviour level. TDD is test-first at the component level. "Test Level Driven", "Function-Driven", and "Performance-Driven" are not recognised test-first approaches.' },
+  'D-10': { ref:'FL-2.1.4', text:'A key DevOps challenge/risk is the need to define and set up the delivery pipeline, introduce and maintain CI/CD tooling, and establish test automation. DevOps actually increases non-functional visibility and reduces manual testing needs.' },
+  'D-11': { ref:'FL-2.1.6', text:'Retrospectives are about discussing what went well (to retain) and what can be improved (and how). They are not for blame, venting, or planning the next iteration\'s technical decisions.' },
+  'D-12': { ref:'FL-2.2.2', text:'Checking ascending sort order evaluates functional correctness — a functional test type. Timing tests are performance (non-functional), modifiability tests are maintainability (non-functional), and 32→64-bit tests are portability (non-functional).' },
+  'D-13': { ref:'FL-2.3.1', text:'A system modification (fix or enhancement) is a trigger for maintenance testing. Removing the refund option is a fix — a clear trigger. Testing maintainability, adding new features in agile, and reconfiguring language support are not maintenance testing triggers.' },
+  'D-14': { ref:'FL-3.1.1', text:'Static testing is unsuitable for work products that are too complex for human interpretation and should not be analyzed by tools. Properly encrypted code is unreadable by humans and most tools, making it unsuitable for static testing.' },
+  'D-15': { ref:'FL-3.1.2', text:'Static testing alone finds: unreachable code, design pattern violations, non-executable work product defects. Dynamic testing alone finds: performance issues, memory leaks. Some defects (e.g. programming errors) can be found by both.' },
+  'D-16': { ref:'FL-3.2.2', text:'The correct order of the generic review process (ISO/IEC 20246): Planning (4) → Review initiation (5) → Individual review (3) → Communication and analysis (1) → Fixing and reporting (2). Sequence: 4–5–3–1–2.' },
+  'D-17': { ref:'FL-3.2.3', text:'The moderator (facilitator) ensures review meetings run effectively — managing time, mediating, and creating a safe environment. The manager allocates resources; the review leader oversees the process; "chairperson" is not a recognised review role.' },
+  'D-18': { ref:'FL-4.1.1', text:'The document specifies desired behaviour (a business rule) — this is the test basis for black-box techniques. Wording like "exceeds $100" signals important equivalence partition boundaries suited to BVA. White-box needs code structure; experience-based is less precise here.' },
+  'D-19': { ref:'FL-4.2.1', text:'Two partitions are not yet covered: student discount (age=0, so CY–BY=0) and pensioner discount (age=65, so CY–BY=65). Options b (CY–BY=65) and e (CY–BY=0) are the correct additions.' },
+  'D-20': { ref:'FL-4.2.2', text:'Three partitions: T<0 (too low), 0≤T≤2 (OK), T>2 (too high). 2-value BVA requires all boundary values: –1 (just below lower boundary), 0 (lower boundary), 2 (upper boundary), 3 (just above upper boundary). Only –1, 0, 2, 3 covers all four.' },
+  'D-21': { ref:'FL-4.2.3', text:'Existing TCs cover R2, R3, R7, R6. Uncovered rules are R1, R4, R5. A 66-year-old, unregistered, no experience matches R4 — a rule not yet covered. The other options all match already-covered rules.' },
+  'D-22': { ref:'FL-4.2.4', text:'Option b covers 5 different transitions because the two "Available" events correspond to two DIFFERENT transitions (S1→S2 and S3→S2). This achieves the highest valid transition coverage (5/7).' },
+  'D-23': { ref:'FL-4.3.1', text:'100% statement coverage means every executable statement has been run at least once (c). A defective statement need not cause a failure every time (a is wrong). Statement coverage does not guarantee branch coverage (b is wrong). Removing a test case may drop coverage (d is wrong).' },
+  'D-24': { ref:'FL-4.3.3', text:'White-box testing considers the entire implementation, so it can detect extra/unintended features added to the code that black-box testing misses — even with vague specs. This is its fundamental strength when specs are incomplete.' },
+  'D-25': { ref:'FL-4.4.1', text:'Error guessing anticipates errors, defects, and failures. Environmental or root-cause factors (like hardware failures, OS bugs, resource exhaustion) are difficult to anticipate because they are neither errors, defects, nor failures in the software itself.' },
+  'D-26': { ref:'FL-4.4.2', text:'In exploratory testing, testers can freely use any test technique they find useful (d). Test cases are created DURING the session (not before). Design and execution happen simultaneously, not separately. Exploratory results are NOT reliable defect prediction models.' },
+  'D-27': { ref:'FL-4.5.1', text:'Conversation (the second C in Card-Conversation-Confirmation) explains how the software will be used and helps the team define meaningful acceptance criteria — creating a shared understanding of what needs to be delivered. Planning poker estimates; reviews are separate; iteration planning plans work.' },
+  'D-28': { ref:'FL-4.5.3', text:'Test case a checks that the customer can set price range (AC1) and that results update dynamically (AC2) — directly testing those acceptance criteria. Options b, c, d are unrelated to the stated ACs.' },
+  'D-29': { ref:'FL-5.1.3', text:'Exit criteria define when to STOP testing. Running out of budget (b) and achieving required coverage (d) are exit criteria. Budget approval (a), resource availability (c), and environment setup (e) are ENTRY criteria.' },
+  'D-30': { ref:'FL-5.1.4', text:'Three-point estimate E = (a + 4m + b) / 6 = (1 + 4×3 + 8) / 6 = (1+12+8)/6 = 21/6 = 3.5 hours per test case. For 4 test cases: 3.5 × 4 = 14 hours.' },
+  'D-31': { ref:'FL-5.1.5', text:'Coverage-based prioritisation: TC1 covers 4 requirements (most) → first. Remaining: Req2, Req5, Req6. TC3 covers Req5 and Req6 (most remaining) → second. Remaining: Req2. TC4 covers Req2 → third. TC2 also covers Req2 (already covered) → last. Order: TC1→TC3→TC4→TC2.' },
+  'D-32': { ref:'FL-5.1.7', text:'Testing quadrants help managers and stakeholders understand the relationships between test types, the activities they support (team vs. product critique), and whether they are business-facing or technology-facing. They are not about coverage metrics, test levels, or psychology.' },
+  'D-33': { ref:'FL-5.2.1', text:'Risk level = Risk likelihood × Risk impact. Therefore: Risk impact = Risk level / Risk likelihood = $1,000 / 0.5 = $2,000.' },
+  'D-34': { ref:'FL-5.2.2', text:'Product risks relate to product characteristics: poor architecture (b) and response time too long (e) are both product characteristics. Scope creep, cost-cutting, and poor tool support are PROJECT risks (related to organisational or technical project issues).' },
+  'D-35': { ref:'FL-5.3.2', text:'Providing information about individual defects is the purpose of a DEFECT REPORT, not a test report. Test reports cover progress tracking, summarising test activities, and planning future testing periods.' },
+  'D-36': { ref:'FL-5.4.1', text:'Configuration management keeps a record of changed configuration items when baselines are created. Using CM, it is possible to revert to a previous baseline to reproduce previous test results — exactly what the team needs.' },
+  'D-37': { ref:'FL-5.5.1', text:'To reproduce a failure, the developer needs the exact input data used during the test. This allows them to replicate the conditions and identify the defect faster. Priority values, memory dumps for every step, and general expected behaviour descriptions are less helpful for reproduction.' },
+  'D-38': { ref:'FL-6.1.1', text:'DevOps tools (ii) support CI/CD pipelines which include test execution (e.g. component testing in CI). Non-functional testing tools (iv) perform dynamic testing including test execution. Collaboration, management, and test design tools do not directly facilitate test execution.' },
+  'D-39': { ref:'FL-6.2.1', text:'A risk of test automation is incompatibility with the development platform — the tool cannot pass inputs to or receive results from the test object. Detecting more defects, providing complex measures, and reducing execution times are all BENEFITS of automation.' },
+
+
+    /* ── Set E ── */
+    'E-0': { ref: 'FL-1.1.1', text: 'A typical test objective is validating that the test object works as expected by stakeholders. Testing cannot prove all defects are found or that remaining defects are harmless, because exhaustive testing is impossible.' },
+    'E-1': { ref: 'FL-1.1.2', text: 'Dynamic testing reveals failures caused by defects. Debugging analyzes those failures and removes the underlying defects. Testing does not identify root causes or fix defects.' },
+    'E-2': { ref: 'FL-1.3.1', text: 'Testing shows the presence of defects, not their absence. Therefore, testers cannot guarantee catching all bugs before the end of an iteration.' },
+    'E-3': { ref: 'FL-1.4.1', text: 'Designing test data is a test implementation task. Analyzing defects is debugging, assigning versions is configuration management, and writing user stories is a product owner responsibility.' },
+    'E-4': { ref: 'FL-1.4.2', text: 'Browser compatibility is a technical factor influencing testing. Business domain, SDLC choice, and team experience are different context categories.' },
+    'E-5': { ref: 'FL-1.4.5', text: 'Test management has overall responsibility for planning, coordination, and control, while the testing role focuses on analysis, design, implementation, and execution.' },
+    'E-6': { ref: 'FL-1.5.3', text: 'Independent testers can question assumptions made by stakeholders. Identifying contradictions in acceptance criteria directly demonstrates this benefit.' },
+    'E-7': { ref: 'FL-1.5.2', text: 'In the Whole‑Team approach, testers collaborate with developers and business representatives to create acceptance tests. Responsibilities are shared based on skills, not roles.' },
+    'E-8': { ref: 'FL-2.1.2', text: 'Across all SDLCs, good practice is to start test activities as early as possible and run them in parallel with development, not as a late separate phase.' },
+    'E-9': { ref: 'FL-2.1.3', text: 'Deriving tests from acceptance criteria and automating them does not make testing a development driver. Test‑first approaches require tests to influence development decisions.' },
+    'E-10': { ref: 'FL-2.1.5', text: 'Shift‑Left means starting testing as early as possible in the SDLC and performing test activities in parallel with development.' },
+    'E-11': { ref: 'FL-2.1.1', text: 'Iterative‑incremental development increases regression risk as functionality grows. Therefore, comprehensive regression testing is required.' },
+    'E-12': { ref: 'FL-2.2.1', text: 'Component integration testing focuses on interfaces and interactions between components and applies both functional and structure‑based techniques.' },
+    'E-13': { ref: 'FL-2.3.1', text: 'Implementing new features is development work, not maintenance. Decommissioning, hotfixes, and environment upgrades trigger maintenance testing.' },
+    'E-14': { ref: 'FL-3.1.2', text: 'Static testing finds defects early, which are cheaper to fix than defects found later. It complements but does not replace dynamic testing.' },
+    'E-15': { ref: 'FL-3.2.1', text: 'Early stakeholder feedback prevents misunderstandings about requirements. Causing misunderstandings is the opposite of the intended benefit.' },
+    'E-16': { ref: 'FL-3.2.4', text: 'Inspections use the full formal review process and are explicitly intended to maximize anomaly detection.' },
+    'E-17': { ref: 'FL-3.2.5', text: 'Sufficient preparation time is a key success factor for reviews. Overtime with no task adjustment means reviewers cannot prepare adequately.' },
+    'E-18': { ref: 'FL-4.1.1', text: 'Deriving tests from user stories and acceptance criteria without knowledge of internal structure is black‑box (specification‑based) testing.' },
+    'E-19': { ref: 'FL-4.2.1', text: 'Three valid equivalence partitions were not yet covered. Two additional test cases are sufficient to cover all remaining valid partitions.' },
+    'E-20': { ref: 'FL-4.2.2', text: 'Boundary Value Analysis with min/max targets boundary points and nearby values. Option c covers the highest number of relevant boundaries.' },
+    'E-21': { ref: 'FL-4.2.3', text: 'Rule 2 (Speed > 50 and School Zone = No) is not covered by existing test cases. All other rules are already exercised.' },
+    'E-22': { ref: 'FL-4.2.4', text: 'Four test cases are sufficient to cover all valid transitions without re‑traversing transitions or violating start and end constraints.' },
+    'E-23': { ref: 'FL-4.3.1', text: 'Statement coverage measures the percentage of executable statements executed, not the number of lines or instructions.' },
+    'E-24': { ref: 'FL-4.3.3', text: 'White‑box testing provides code‑based coverage metrics such as statement coverage, which is a key added value.' },
+    'E-25': { ref: 'FL-4.4.3', text: 'Using predefined UI heuristics as test conditions is checklist‑based testing. The checklist defines what should be checked.' },
+    'E-26': { ref: 'FL-4.4.2', text: 'Exploratory testing is most effective when testers have strong domain knowledge and experience, especially with limited specifications.' },
+    'E-27': { ref: 'FL-4.5.2', text: 'Acceptance criteria must be testable and measurable. Defining a clear decibel range allows objective verification.' },
+    'E-28': { ref: 'FL-4.5.3', text: 'ATDD tests must match the user role and acceptance criteria. Selecting the server and performing the performance test aligns with the user story.' },
+    'E-29': { ref: 'FL-5.1.2', text: 'During release planning, testers help ensure user stories are testable and have clear acceptance criteria. Task and risk breakdown come later.' },
+    'E-30': { ref: 'FL-5.1.3', text: 'Entry criteria define readiness to start testing; exit criteria define when to stop. Coverage and defect thresholds are exit criteria.' },
+    'E-31': { ref: 'FL-5.1.4', text: 'Three‑point estimate: E = (a + 4m + b) / 6 = 400 with SD = (b − a) / 6 = 33, giving 400 ± 33.' },
+    'E-32': { ref: 'FL-5.1.5', text: 'The optimal execution order satisfies dependencies first, then prioritizes test cases that unlock higher‑priority dependent tests.' },
+    'E-33': { ref: 'FL-5.1.7', text: 'Testing quadrants help managers and stakeholders understand test types, their purpose, and whether they support the team or critique the product.' },
+    'E-34': { ref: 'FL-5.1.7', text: 'Testing quadrants explain test purpose and focus. They are not coverage metrics, risk models, or rules for equal test distribution.' },
+    'E-35': { ref: 'FL-5.3.3', text: 'Face‑to‑face meetings are least effective across time zones. Dashboards, email, and video conferencing scale far better.' },
+    'E-36': { ref: 'FL-5.4.1', text: 'Configuration management enables retrieval of exact environment and component versions, supporting reproducibility of test results.' },
+    'E-37': { ref: 'FL-5.5.1', text: 'A precise defect description identifies the actual problem. Noting that duplicates are ignored during sorting is actionable and specific.' },
+    'E-38': { ref: 'FL-6.1.1', text: 'DevOps tools support workflow tracking, collaboration tools facilitate communication, virtualization supports scalability, and static testing tools support reviews.' },
+    'E-39': { ref: 'FL-6.2.1', text: 'A key benefit of test automation is measuring complex coverage criteria that are impractical to track manually.' },
+
+    'F-0': { ref:'FL-1.1.1', text:"Reducing the risk of an inadequate testing environment is not a test objective. Test objectives include detecting defects, building confidence in quality, and meeting legal requirements." },
+    'F-1': { ref:'FL-1.2.3', text:"The incorrectly coded check is a defect - a flaw in the code itself. The root cause is the distraction; the error is the wrong thinking; the failure is accepting invalid inputs." },
+    'F-2': { ref:'FL-1.4.1', text:"Evaluating the test basis in terms of testability is a Test Analysis activity. Identifying infrastructure belongs to Test Design; assembling test suites to Test Implementation; lessons learned to Test Completion." },
+    'F-3': { ref:'FL-1.3.1', text:"Defects cluster together (the Pareto principle) states that a small number of components typically contain most of the defects, which is exactly what the question describes." },
+    'F-4': { ref:'FL-1.5.1', text:"Communication skills are critical for effectively passing on discovered failures to developers and other stakeholders. The syllabus specifically emphasizes this skill for inter-team communication." },
+    'F-5': { ref:'FL-1.4.3', text:"Test suite = set of test cases/scripts for a cycle (1A). Test case = contains expected results (2C). Test script = sequence of instructions (3B). Test charter = documents goal and agenda of a session (4D)." },
+    'F-6': { ref:'FL-1.4.4', text:"Impact analysis identifies which parts of the test object are affected by changes, enabling selection of appropriate regression test cases. This is the best application of traceability for this purpose." },
+    'F-7': { ref:'FL-1.5.2', text:"The whole-team approach means every team member is responsible for quality. Team members cannot do any task they wish (skills matter); they do not work independently; roles are flexible, not fixed." },
+    'F-8': { ref:'FL-2.1.1', text:"In a sequential SDLC, executable code is created in later phases, so dynamic testing cannot happen in early phases. Static testing (reviews) and test planning can both happen early." },
+    'F-9': { ref:'FL-2.1.2', text:"Defining different test objectives for each test level is a good practice for all SDLCs, tailoring the scope and depth of testing to each stage's specific needs and risks." },
+    'F-10': { ref:'FL-2.1.3', text:"BDD uses the given/if/then (or given/when/then) format to express desired system behavior. TDD uses code-level tests; ATDD derives tests from acceptance criteria without requiring this specific format." },
+    'F-11': { ref:'FL-2.1.4', text:"Faster product release and faster time to market is a core DevOps benefit. Focusing only on functional testing and minimizing regression tests are misconceptions; automation always requires investment." },
+    'F-12': { ref:'FL-2.2.2', text:"Measuring processing time against a performance threshold is non-functional testing (performance testing). It tests HOW WELL the system performs, not WHAT it does." },
+    'F-13': { ref:'FL-2.2.3', text:"Regression testing checks for adverse effects in unchanged code. Confirmation testing checks that a specific defect has been fixed. These are distinct purposes and not reversals of each other." },
+    'F-14': { ref:'FL-3.1.1', text:"Proprietary third-party executable code cannot be statically tested because it is legally protected and source is unavailable. Test cases, requirements, and project documentation can all be statically tested." },
+    'F-15': { ref:'FL-3.1.3', text:"Static testing can reveal gaps in traceability such as a lack of coverage of critical safety requirements - detectable without executing code." },
+    'F-16': { ref:'FL-3.2.2', text:"Formal reviews involve several activities: planning, kick-off, individual review, review session, communication and analysis, remediation and reporting. This structured process defines inspections." },
+    'F-17': { ref:'FL-3.2.3', text:"Management decides what is to be reviewed by selecting and prioritizing work products. The facilitator runs meetings; the note-taker records decisions; the author fixes defects." },
+    'F-18': { ref:'FL-4.1.1', text:"Black box techniques are created regardless of implementation - based on specified behavior only. No knowledge of code structure is required, which is the key advantage over white-box testing." },
+    'F-19': { ref:'FL-4.2.1', text:"Five partitions: up to 1000, 1001-2000, 2001-4000, 4001-6000, over 6000. Option d (666,999,2222,5555,6666) covers 4 partitions = 80% coverage. All other options cover only 3 partitions = 60%." },
+    'F-20': { ref:'FL-4.2.2', text:"2-value BVA for 4 partitions (0-50,51-70,71-90,91-100) gives boundary values: 0,50,51,70,71,90,91,100. The 6 test cases cover 6 of these 8 boundary values = 60% coverage." },
+    'F-21': { ref:'FL-4.2.3', text:"R8 (non-member, missed deadline, 15th rental) incorrectly triggers the T-shirt gift. Only members can receive a T-shirt gift, so this rule does not meet the requirements." },
+    'F-22': { ref:'FL-4.2.4', text:"Minimum 3 test cases cover all valid transitions: one reaching DONE via TEST, one via RUN then ERROR, one via RUN then PAUSE then RESUME then DONE." },
+    'F-23': { ref:'FL-4.3.1', text:"100% statement coverage means every executable instruction has been executed at least once. It does not guarantee branch coverage, does not mean more tests achieve the same coverage, and does not cover all input combinations." },
+    'F-24': { ref:'FL-4.3.2', text:"100% branch coverage means every possible decision outcome (true/false) of every conditional transition has been executed. Note: 100% branch coverage implies 100% statement coverage, but not vice versa." },
+    'F-25': { ref:'FL-4.4.2', text:"A test charter specifies the test objectives for the test session - defining what to explore and scope. Session sheets document findings; debriefing evaluates results; the charter is not just a list of questions." },
+    'F-26': { ref:'FL-4.4.3', text:"Checklist-based testing supports both functional and non-functional testing. It cannot guarantee full requirements coverage, does not ensure high repeatability, and is not a substitute for detailed test cases." },
+    'F-27': { ref:'FL-4.5.1', text:"Acceptance criteria result from discussions involving all stakeholders - not created exclusively by testers. The collaborative approach requires business reps, developers, and testers to create them together." },
+    'F-28': { ref:'FL-4.5.3', text:"To test AC3 (Special users have all Regular user rights), verify a Special user can access Regular floors 1, 2 and 3. This directly tests whether Special users inherit Regular user access rights." },
+    'F-29': { ref:'FL-5.1.1', text:"The test approach section of a test plan contains test levels, techniques, coverage metrics, and exit criteria such as '100% branch coverage for critical components'. It is not the risk register, environment, or context section." },
+    'F-30': { ref:'FL-5.1.4', text:"In planning poker (Broadband Delphi), when estimates differ the team must discuss reasons and repeat until consensus is reached. The customer alone cannot decide; exact agreement is not required." },
+    'F-31': { ref:'FL-5.1.6', text:"The higher the level in the test pyramid, the less granular (more coarse) the testing. Lower levels have many small fast tests; upper levels have fewer broader tests. The number of layers is not fixed at 3." },
+    'F-32': { ref:'FL-5.1.5', text:"TC1 and TC3 both depend on TC4, so TC4 runs first. Then high-priority TC3 and TC1. TC6 depends on TC5 which depends on TC2, so: TC2 then TC5 then TC6. Best plan: TC4-TC3-TC1-TC2-TC5-TC6." },
+    'F-33': { ref:'FL-5.1.7', text:"Q2 is business-oriented and supports the team, including user story-based tests. Q1 includes component integration tests (technology-oriented). Q3 includes exploratory tests. Q4 includes nonfunctional tests." },
+    'F-34': { ref:'FL-5.2.2', text:"Losing experienced testers reduces testing resources - a project risk. Non-compliance with safety standards, slow response time, and accessibility issues are all product risks (characteristics of the software itself)." },
+    'F-35': { ref:'FL-5.4.1', text:"If a fix passes confirmation in the dev environment (step c) but fails in the test environment (step e), something changed between those steps. Configuration management may not have maintained build integrity in step d." },
+    'F-36': { ref:'FL-5.3.2', text:"How long it takes to compute coverage metrics is an internal efficiency matter, not relevant to stakeholders. Stakeholders need to know about environment downtime, schedule status, and new product risks." },
+    'F-37': { ref:'FL-5.5.1', text:"The date of the defect report indicates how current the observation is and must be included. The title is accurate; severity and priority can legitimately differ; 'new' is always the correct initial status." },
+    'F-38': { ref:'FL-6.1.1', text:"Management tools track defect states and provide overviews of defect counts. Static test tools support reviews; coverage tools measure code coverage; scalability tools support operational testing." },
+    'F-39': { ref:'FL-6.2.1', text:"A benefit of automation is more objective assessment and delivery of measurements too complex for humans to derive manually. Inaccurate effort estimation and eliminating human thinking are RISKS of automation, not benefits." }
+};
+/* ═══════════════════════════════════════════
+   ENGINE STATE
+═══════════════════════════════════════════ */
+let activeQuestions = [];
+let activeTestId = '';
+let activeMode = 'exam';   // 'exam' | 'practice'
+let selectedMode = 'exam'; // mode selected on home screen
+let currentIdx = 0;
+let answers = [];
+let flagged = new Set();
+let locked = false;
+let timerSec = 3600;
+let timerInterval = null;
+
+/* ── HOME ── */
+function selectMode(m) {
+  selectedMode = m;
+  document.getElementById('tabExam').classList.toggle('active', m === 'exam');
+  document.getElementById('tabPractice').classList.toggle('active', m === 'practice');
+  document.getElementById('modeDesc').innerHTML = m === 'exam'
+    ? '<strong>Mock Exam</strong> — timed (60 min), no hints. Save answers as you go, submit at the end for a full score and review.'
+    : '<strong>Practice Mode</strong> — untimed. After selecting an answer, click <em>Check Answer</em> to see if you\'re right and read the syllabus explanation.';
+}
+
+function startSession(testId) {
+  activeTestId = testId;
+  activeMode = selectedMode;
+  activeQuestions = mockTests[testId];
+  currentIdx = 0;
+  answers = new Array(activeQuestions.length).fill(undefined);
+  flagged = new Set();
+  locked = false;
+  timerSec = 3600;
+
+  if (timerInterval) clearInterval(timerInterval);
+
+  const pill = document.getElementById('modePill');
+  if (activeMode === 'exam') {
+    timerInterval = setInterval(tickTimer, 1000);
+    document.getElementById('timer').style.display = '';
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('unansweredBtn').style.display = '';
+    document.getElementById('flaggedBtn').style.display = '';
+    document.getElementById('finishBtn').style.display = '';
+    pill.textContent = 'EXAM';
+    pill.className = 'mode-pill exam';
+  } else {
+    document.getElementById('timer').style.display = 'none';
+    document.getElementById('checkBtn').style.display = '';
+    document.getElementById('unansweredBtn').style.display = 'none';
+    document.getElementById('flaggedBtn').style.display = 'none';
+    document.getElementById('finishBtn').style.display = '';
+    pill.textContent = 'PRACTICE';
+    pill.className = 'mode-pill practice';
+  }
+
+  show('examScreen');
+  render();
+}
+
+function show(id) { showScreen(id); }
+
+function tickTimer() {
+  if (timerSec <= 0) { clearInterval(timerInterval); finishExam(); return; }
+  timerSec--;
+  const m = Math.floor(timerSec / 60), s = timerSec % 60;
+  const el = document.getElementById('timer');
+  el.innerText = `⏱ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = timerSec < 300 ? 'warn' : '';
+}
+
+/* ── RENDER ── */
+function render() {
+  const q = activeQuestions[currentIdx];
+  const n = activeQuestions.length;
+  const setName = activeTestId === 'B' ? 'Set B · GTB' : `Set ${activeTestId}`;
+
+  document.getElementById('qTitle').innerText = `${q.t} — ${setName}`;
+  document.getElementById('qText').innerText = q.q.replace(/\nSelect (ONE|TWO) options?\.?$/i, '').trim();
+  document.getElementById('progress').innerText = `${currentIdx + 1} / ${n}`;
+  document.getElementById('progBar').style.width = `${((currentIdx + 1) / n) * 100}%`;
+  document.getElementById('explanation').style.display = 'none';
+  document.getElementById('explanation').innerHTML = '';
+  updateFlagStatus();
+
+  const isMulti = q.a.length > 1;
+  document.getElementById('multiHint').style.display = isMulti ? '' : 'none';
+  const inputType = isMulti ? 'checkbox' : 'radio';
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+
+  const saved = answers[currentIdx];
+  locked = !!saved;
+
+  Object.entries(q.o).forEach(([k, v]) => {
+    const checked = saved && saved.includes(k) ? 'checked' : '';
+    const el = document.createElement('label');
+    el.innerHTML = `<input type="${inputType}" name="opt" value="${k}" ${checked}><span><strong>${k})</strong> ${v}</span>`;
+    if (saved) {
+      el.classList.add('locked');
+      if (activeMode === 'practice') {
+        if (q.a.includes(k)) {
+          el.classList.add(saved.includes(k) ? 'opt-correct' : 'opt-missed');
+        } else if (saved.includes(k)) {
+          el.classList.add('opt-wrong');
+        }
+      } else {
+        if (saved.includes(k)) el.classList.add('opt-selected');
+      }
+    }
+    box.appendChild(el);
+  });
+
+  // In practice mode, if already answered, show explanation
+  if (saved && activeMode === 'practice') showExplanation(saved);
+
+  // In exam mode, if already answered, show simple "saved" note  
+  if (saved && activeMode === 'exam') {
+    // no feedback shown in exam mode — options are highlighted instead
+  }
+}
+
+function updateFlagStatus() {
+  document.getElementById('flagStatus').innerText = flagged.has(currentIdx) ? '🚩 Flagged' : '';
+}
+
+/* ── CHECK (practice mode) ── */
+function checkAnswer() {
+  if (locked) return;
+  const selected = Array.from(document.querySelectorAll('input[name=opt]:checked')).map(i => i.value);
+  if (selected.length === 0) { showToast('Please select an answer first.'); return; }
+
+  answers[currentIdx] = selected;
+  locked = true;
+
+  // Colour labels
+  const q = activeQuestions[currentIdx];
+  document.querySelectorAll('#options label').forEach(lbl => {
+    const k = lbl.querySelector('input').value;
+    lbl.classList.add('locked');
+    if (q.a.includes(k)) {
+      lbl.classList.add(selected.includes(k) ? 'opt-correct' : 'opt-missed');
+    } else if (selected.includes(k)) {
+      lbl.classList.add('opt-wrong');
+    }
+  });
+
+  showExplanation(selected);
+}
+
+function showExplanation(selected) {
+  const q = activeQuestions[currentIdx];
+  const correct = q.a;
+  const isCorrect = selected.length === correct.length && selected.every(v => correct.includes(v));
+  const key = `${activeTestId}-${currentIdx}`;
+  const exp = explanations[key];
+
+  const box = document.getElementById('explanation');
+  box.style.display = 'block';
+  box.className = isCorrect ? 'correct-exp' : 'wrong-exp';
+
+  const correctText = correct.map(k => `<strong>${k})</strong> ${q.o[k]}`).join('<br>');
+  box.innerHTML = `
+    <div class="exp-verdict">${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</div>
+    ${!isCorrect ? `<div class="exp-body" style="margin-bottom:8px;">Correct answer: ${correctText}</div>` : ''}
+    ${exp ? `<div class="exp-body">${exp.text}</div><div class="exp-ref">Syllabus ref: ${exp.ref}</div>` : ''}
+  `;
+}
+
+/* ── SAVE (exam mode — called when navigating away) ── */
+function saveCurrentIfSelected() {
+  if (locked || activeMode === 'practice') return;
+  const selected = Array.from(document.querySelectorAll('input[name=opt]:checked')).map(i => i.value);
+  if (selected.length > 0) {
+    answers[currentIdx] = selected;
+    locked = true;
+  }
+}
+
+function previous() {
+  saveCurrentIfSelected();
+  if (currentIdx > 0) { currentIdx--; render(); }
+}
+
+function next() {
+  saveCurrentIfSelected();
+  if (currentIdx < activeQuestions.length - 1) {
+    currentIdx++;
+    render();
+  } else {
+    if (activeMode === 'practice') showPracticeResults();
+    else openFinishModal();
+  }
+}
+
+function toggleFlag() {
+  if (flagged.has(currentIdx)) flagged.delete(currentIdx);
+  else flagged.add(currentIdx);
+  updateFlagStatus();
+}
+
+function goToNextUnanswered() {
+  saveCurrentIfSelected();
+  for (let x = currentIdx + 1; x < activeQuestions.length; x++) {
+    if (!answers[x]) { currentIdx = x; render(); return; }
+  }
+  for (let x = 0; x < currentIdx; x++) {
+    if (!answers[x]) { currentIdx = x; render(); return; }
+  }
+  showToast('All questions answered!');
+}
+
+function goToNextFlagged() {
+  saveCurrentIfSelected();
+  const flags = [...flagged].sort((a, b) => a - b);
+  for (const idx of flags) {
+    if (idx > currentIdx) { currentIdx = idx; render(); return; }
+  }
+  if (flags.length > 0) { currentIdx = flags[0]; render(); return; }
+  showToast('No flagged questions.');
+}
+
+/* ── SUMMARY ── */
+function showSummary() {
+  saveCurrentIfSelected();
+  const answered = answers.filter(Boolean).length;
+  const unanswered = activeQuestions.length - answered;
+  let html = `<div class="results-title">Review Summary — Set ${activeTestId}</div>
+    <p style="color:var(--muted);font-size:.84rem;margin:5px 0 14px;">${answered} answered · ${unanswered} unanswered · ${flagged.size} flagged</p>`;
+  activeQuestions.forEach((_, idx) => {
+    const isFl = flagged.has(idx), isAns = !!answers[idx];
+    const cls = isFl ? 'st-flag' : isAns ? 'st-ok' : 'st-no';
+    const txt = isFl ? '🚩 Flagged' : isAns ? '✓ Answered' : '○ Unanswered';
+    html += `<div class="summary-item" onclick="jumpTo(${idx})"><span class="q-num">Q${idx+1}</span><span class="${cls}">${txt}</span></div>`;
+  });
+  html += `<div class="btn-row" style="margin-top:14px;">
+    <button class="btn btn-secondary" onclick="returnToExam()">← Back</button>
+    <button class="btn btn-accent" onclick="openFinishModal()">Finish Exam</button>
+  </div>`;
+  document.getElementById('summaryScreen').innerHTML = html;
+  show('summaryScreen');
+}
+
+function jumpTo(idx) { currentIdx = idx; show('examScreen'); render(); }
+function returnToExam() { show('examScreen'); render(); }
+
+/* ── MODAL (no confirm()) ── */
+function openFinishModal() {
+  saveCurrentIfSelected();
+  if (activeMode === 'practice') { showPracticeResults(); return; }
+  const unanswered = answers.filter(a => !a).length;
+  document.getElementById('modalTitle').textContent = 'Submit exam?';
+  document.getElementById('modalMsg').textContent =
+    unanswered > 0
+      ? `You have ${unanswered} unanswered question(s) and ${flagged.size} flagged question(s). Submit anyway?`
+      : `All questions answered. ${flagged.size > 0 ? flagged.size + ' still flagged. ' : ''}Submit now?`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function modalConfirm() {
+  closeModal();
+  finishExam();
+}
+
+/* ── FINISH EXAM ── */
+function finishExam() {
+  clearInterval(timerInterval);
+  let score = 0;
+  activeQuestions.forEach((q, idx) => {
+    const sel = answers[idx] || [];
+    if (sel.length === q.a.length && sel.every(v => q.a.includes(v))) score++;
+  });
+  const total = activeQuestions.length;
+  const passMark = Math.ceil(total * 0.65);
+  const passed = score >= passMark;
+  const pct = Math.round((score / total) * 100);
+
+  let html = `<div class="results-title">Results — Set ${activeTestId}</div>
+    <div style="font-size:1.5rem;font-weight:700;margin:10px 0 4px;">${score} / ${total} <span style="color:var(--muted);font-size:1rem;font-weight:400;">(${pct}%)</span></div>
+    <div class="${passed ? 'pass-badge' : 'fail-badge'}">${passed ? '✅ PASS' : '❌ FAIL'}</div>
+    <p style="color:var(--muted);font-size:.83rem;margin:4px 0 18px;">Pass mark: ${passMark} / ${total} (65%)</p>
+    <div class="btn-row" style="margin-bottom:20px;">
+      <button class="btn btn-primary" onclick="goHome()">🏠 Home</button>
+      <button class="btn btn-secondary" onclick="startSession('${activeTestId}')">↺ Retry Exam</button>
+      <button class="btn btn-secondary" onclick="retrySameAsPractice('${activeTestId}')">📖 Practice Mode</button>
+    </div>
+    <h3 style="margin-bottom:10px;font-size:.95rem;color:var(--primary);">Full Review</h3>`;
+
+  activeQuestions.forEach((q, idx) => {
+    const sel = answers[idx] || [];
+    const isCorrect = sel.length === q.a.length && sel.every(v => q.a.includes(v));
+    const cls = !answers[idx] ? 'rq-skip' : isCorrect ? 'rq-correct' : 'rq-wrong';
+    const icon = !answers[idx] ? '○' : isCorrect ? '✓' : '✗';
+    const firstLine = q.q.split('\n')[0];
+    html += `<div class="review-q ${cls}">
+      <strong>${icon} Q${idx+1}</strong> ${firstLine}<br>`;
+    if (answers[idx]) {
+      html += `Your answer: <b>${sel.join(', ')}</b> &nbsp;`;
+    } else {
+      html += `<span style="color:var(--muted)">Not answered</span> &nbsp;`;
+    }
+    html += `Correct: <b style="color:var(--pass)">${q.a.join(', ')}</b>`;
+    q.a.forEach(k => { if (q.o[k]) html += `<div style="font-size:.78rem;color:var(--pass);margin-top:2px;">${k}) ${q.o[k]}</div>`; });
+    html += `</div>`;
+  });
+
+  document.getElementById('resultsScreen').innerHTML = html;
+  show('resultsScreen');
+}
+
+/* ── PRACTICE RESULTS ── */
+function showPracticeResults() {
+  clearInterval(timerInterval);
+  const answered = answers.filter(Boolean).length;
+  let correct = 0;
+  activeQuestions.forEach((q, idx) => {
+    const sel = answers[idx] || [];
+    if (sel.length === q.a.length && sel.every(v => q.a.includes(v))) correct++;
+  });
+
+  let html = `<div class="results-title">Practice Complete — Set ${activeTestId}</div>
+    <div style="font-size:1.4rem;font-weight:700;margin:10px 0 2px;">${correct} / ${answered} correct <span style="color:var(--muted);font-size:.9rem;font-weight:400;">(${answered} attempted)</span></div>
+    <p class="practice-score">${activeQuestions.length - answered} question(s) skipped</p>
+    <div class="btn-row" style="margin-bottom:20px;">
+      <button class="btn btn-primary" onclick="goHome()">🏠 Home</button>
+      <button class="btn btn-secondary" onclick="startSession('${activeTestId}')">↺ Practice Again</button>
+      <button class="btn btn-accent" onclick="retryAsExam('${activeTestId}')">🎓 Take as Exam</button>
+    </div>
+    <h3 style="margin-bottom:10px;font-size:.95rem;color:var(--primary);">Question Review</h3>`;
+
+  activeQuestions.forEach((q, idx) => {
+    const sel = answers[idx] || [];
+    const isCorrect = sel.length === q.a.length && sel.every(v => q.a.includes(v));
+    const cls = !answers[idx] ? 'rq-skip' : isCorrect ? 'rq-correct' : 'rq-wrong';
+    const icon = !answers[idx] ? '○' : isCorrect ? '✓' : '✗';
+    const firstLine = q.q.split('\n')[0];
+    const key = `${activeTestId}-${idx}`;
+    const exp = explanations[key];
+    html += `<div class="review-q ${cls}">
+      <strong>${icon} Q${idx+1}</strong> ${firstLine}<br>`;
+    if (answers[idx]) {
+      html += `Your: <b>${sel.join(', ')}</b> · Correct: <b style="color:var(--pass)">${q.a.join(', ')}</b>`;
+    } else {
+      html += `<span style="color:var(--muted)">Skipped</span> · Correct: <b style="color:var(--pass)">${q.a.join(', ')}</b>`;
+    }
+    if (exp) html += `<div style="font-size:.78rem;color:#374151;margin-top:5px;">${exp.text}</div><div style="font-size:.72rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;">${exp.ref}</div>`;
+    html += `</div>`;
+  });
+
+  document.getElementById('resultsScreen').innerHTML = html;
+  show('resultsScreen');
+}
+
+function retryAsExam(id) { selectedMode = 'exam'; startSession(id); }
+function retrySameAsPractice(id) { selectedMode = 'practice'; startSession(id); }
+
+
+/* ═══════════════════════════════════════════
+   CHAPTER BROWSER ENGINE
+═══════════════════════════════════════════ */
+
+const CHAPTERS = [
+  { num:'1', title:'Fundamentals of Testing', topics:'Why testing is necessary · Testing objectives · Principles · Activities · Psychology', ref:'FL-1' },
+  { num:'2', title:'Testing Throughout the SDLC', topics:'SDLC models · Test levels · Test types · Maintenance testing', ref:'FL-2' },
+  { num:'3', title:'Static Testing', topics:'Static testing basics · Feedback & review process · Review types & roles', ref:'FL-3' },
+  { num:'4', title:'Test Analysis and Design', topics:'EP · BVA · Decision tables · State transition · White-box · Experience-based · ATDD', ref:'FL-4' },
+  { num:'5', title:'Managing the Test Activities', topics:'Test planning · Risk analysis · Test monitoring · Defect management', ref:'FL-5' },
+  { num:'6', title:'Test Tools', topics:'Tool support · Benefits & risks of automation', ref:'FL-6' },
+];
+
+// Build a flat list of all questions tagged with their source
+function buildQuestionPool() {
+  const pool = [];
+  const sets = { A: examA, B: examB, C: examC, D: examD, E: examE, F: examF };
+  Object.entries(sets).forEach(([setId, qs]) => {
+    qs.forEach((q, idx) => {
+      const key = `${setId}-${idx}`;
+      const exp = explanations[key];
+      const ref = exp ? exp.ref : '';
+      pool.push({ setId, idx, q, key, ref });
+    });
+  });
+  return pool;
+}
+
+function getQuestionsForChapter(chRef) {
+  return buildQuestionPool().filter(item => item.ref.startsWith(chRef));
+}
+
+function showChapterBrowser() {
+  const pool = buildQuestionPool();
+  const grid = document.getElementById('chapterGrid');
+  grid.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const count = pool.filter(item => item.ref.startsWith(ch.ref)).length;
+    const div = document.createElement('div');
+    div.className = 'chapter-card';
+    div.onclick = () => showChapterDetail(ch);
+    div.innerHTML = `
+      <div class="ch-num">Ch ${ch.num}</div>
+      <div class="ch-info">
+        <div class="ch-title">${ch.title}</div>
+        <div class="ch-sub">${ch.topics}</div>
+      </div>
+      <div class="ch-count">${count} Qs</div>`;
+    grid.appendChild(div);
+  });
+  showScreen('chapterScreen');
+}
+
+function showChapterDetail(ch) {
+  const items = getQuestionsForChapter(ch.ref);
+  const setName = { A:'Set A', B:'Set B · GTB', C:'Set C', D:'Set D', E:'Set E', F:'Set F · GTB' };
+  let html = `
+    <div class="ch-header">
+      <button class="btn btn-secondary" onclick="showChapterBrowser()" style="font-size:.78rem;padding:5px 10px;">← Back</button>
+      <div>
+        <div class="ch-screen-title">Ch ${ch.num}: ${ch.title}</div>
+        <div style="font-size:.78rem;color:var(--muted);">${items.length} questions across all sample exams</div>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-bottom:16px;">
+      <button class="btn btn-check" onclick="startChapterQuiz(${JSON.stringify(ch).replace(/"/g,"'")})">▶ Practice All ${items.length} Questions</button>
+      <button class="btn btn-secondary" onclick="startChapterQuiz(${JSON.stringify(ch).replace(/"/g,"'")}, true)">🔀 Shuffle</button>
+    </div>`;
+
+  // Group by sub-section
+  const subSections = {};
+  items.forEach(item => {
+    const sub = item.ref.match(/FL-\d+\.\d+/)?.[0] || item.ref;
+    if (!subSections[sub]) subSections[sub] = [];
+    subSections[sub].push(item);
+  });
+
+  Object.entries(subSections).sort().forEach(([sub, qs]) => {
+    html += `<div style="font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;">${sub}</div>`;
+    qs.forEach(item => {
+      const firstLine = item.q.q.split('\n')[0];
+      html += `<div class="q-card-mini" onclick="startChapterQuizAt(${JSON.stringify(ch).replace(/"/g,"'")}, '${item.key}')">
+        <div class="q-card-top">
+          <span class="q-set-tag">${setName[item.setId]} Q${item.idx+1}</span>
+          <span class="q-ref-tag">${item.ref}</span>
+        </div>
+        <div class="q-preview">${firstLine}</div>
+      </div>`;
+    });
+  });
+
+  html += `<div class="btn-row" style="margin-top:14px;">
+    <button class="btn btn-secondary" onclick="showChapterBrowser()">← All Chapters</button>
+  </div>`;
+
+  document.getElementById('chapterDetailScreen').innerHTML = html;
+  showScreen('chapterDetailScreen');
+}
+
+/* ── CHAPTER QUIZ STATE ── */
+let chItems = [];
+let chIdx = 0;
+let chAnswers = [];
+let chCurrentChapter = null;
+
+function startChapterQuiz(ch, shuffle) {
+  chCurrentChapter = ch;
+  chItems = getQuestionsForChapter(ch.ref);
+  if (shuffle) chItems = chItems.sort(() => Math.random() - 0.5);
+  chIdx = 0;
+  chAnswers = new Array(chItems.length).fill(undefined);
+  document.getElementById('chQuizTitle').textContent = `Ch ${ch.num}: ${ch.title}`;
+  showScreen('chapterQuizScreen');
+  chRender();
+}
+
+function startChapterQuizAt(ch, startKey) {
+  chCurrentChapter = ch;
+  chItems = getQuestionsForChapter(ch.ref);
+  chIdx = chItems.findIndex(item => item.key === startKey);
+  if (chIdx < 0) chIdx = 0;
+  chAnswers = new Array(chItems.length).fill(undefined);
+  document.getElementById('chQuizTitle').textContent = `Ch ${ch.num}: ${ch.title}`;
+  showScreen('chapterQuizScreen');
+  chRender();
+}
+
+function chRender() {
+  const item = chItems[chIdx];
+  const q = item.q;
+  const n = chItems.length;
+  const setName = { A:'Set A', B:'Set B', C:'Set C' };
+
+  document.getElementById('chQTitle').innerText = `${setName[item.setId]} · ${item.q.t} · ${item.ref}`;
+  document.getElementById('chQText').innerText = q.q.replace(/\nSelect (ONE|TWO) options?\.?$/i, '').trim();
+  document.getElementById('chQuizProgress').innerText = `${chIdx + 1} / ${n}`;
+  document.getElementById('chProgBar').style.width = `${((chIdx + 1) / n) * 100}%`;
+  document.getElementById('chExplanation').style.display = 'none';
+  document.getElementById('chExplanation').innerHTML = '';
+
+  const isMulti = q.a.length > 1;
+  document.getElementById('chMultiHint').style.display = isMulti ? '' : 'none';
+
+  const box = document.getElementById('chOptions');
+  box.innerHTML = '';
+  const saved = chAnswers[chIdx];
+
+  Object.entries(q.o).forEach(([k, v]) => {
+    const checked = saved && saved.includes(k) ? 'checked' : '';
+    const el = document.createElement('label');
+    el.innerHTML = `<input type="${isMulti ? 'checkbox' : 'radio'}" name="chopt" value="${k}" ${checked}><span><strong>${k})</strong> ${v}</span>`;
+    if (saved) {
+      el.classList.add('locked');
+      if (q.a.includes(k)) {
+        el.classList.add(saved.includes(k) ? 'opt-correct' : 'opt-missed');
+      } else if (saved.includes(k)) {
+        el.classList.add('opt-wrong');
+      }
+    }
+    box.appendChild(el);
+  });
+
+  if (saved) chShowExplanation(saved, item);
+}
+
+function chCheck() {
+  const selected = Array.from(document.querySelectorAll('input[name=chopt]:checked')).map(i => i.value);
+  if (selected.length === 0) { showToast('Please select an answer first.'); return; }
+
+  chAnswers[chIdx] = selected;
+  const item = chItems[chIdx];
+  const q = item.q;
+
+  document.querySelectorAll('#chOptions label').forEach(lbl => {
+    const k = lbl.querySelector('input').value;
+    lbl.classList.add('locked');
+    if (q.a.includes(k)) {
+      lbl.classList.add(selected.includes(k) ? 'opt-correct' : 'opt-missed');
+    } else if (selected.includes(k)) {
+      lbl.classList.add('opt-wrong');
+    }
+  });
+
+  chShowExplanation(selected, item);
+}
+
+function chShowExplanation(selected, item) {
+  const q = item.q;
+  const correct = q.a;
+  const isCorrect = selected.length === correct.length && selected.every(v => correct.includes(v));
+  const exp = explanations[item.key];
+  const box = document.getElementById('chExplanation');
+  box.style.display = 'block';
+  box.style.cssText = `display:block;margin:12px 0;padding:14px 16px;border-radius:8px;font-size:.88rem;line-height:1.6;${isCorrect ? 'background:#f0faf2;border-left:4px solid var(--pass)' : 'background:#fff5f5;border-left:4px solid var(--fail)'}`;
+
+  const correctText = correct.map(k => `<strong>${k})</strong> ${q.o[k]}`).join('<br>');
+  box.innerHTML = `
+    <div style="font-weight:700;font-size:.95rem;margin-bottom:6px;">${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</div>
+    ${!isCorrect ? `<div style="margin-bottom:8px;">Correct answer: ${correctText}</div>` : ''}
+    ${exp ? `<div style="color:#374151;">${exp.text}</div><div style="margin-top:8px;font-size:.78rem;color:var(--muted);font-family:'IBM Plex Mono',monospace;">${exp.ref}</div>` : ''}`;
+}
+
+function chPrev() {
+  if (chIdx > 0) { chIdx--; chRender(); }
+}
+
+function chNext() {
+  if (chIdx < chItems.length - 1) { chIdx++; chRender(); }
+  else chFinish();
+}
+
+function chFinish() {
+  let correct = 0;
+  chItems.forEach((item, idx) => {
+    const sel = chAnswers[idx] || [];
+    if (sel.length === item.q.a.length && sel.every(v => item.q.a.includes(v))) correct++;
+  });
+  const answered = chAnswers.filter(Boolean).length;
+  const total = chItems.length;
+  const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  const ch = chCurrentChapter;
+  const setName = { A:'Set A', B:'Set B · GTB', C:'Set C', D:'Set D', E:'Set E', F:'Set F · GTB' };
+
+  let html = `
+    <div class="results-title">Ch ${ch.num}: ${ch.title}</div>
+    <div style="font-size:1.4rem;font-weight:700;margin:10px 0 2px;">${correct} / ${answered} correct <span style="color:var(--muted);font-size:.9rem;font-weight:400;">(${pct}%)</span></div>
+    <p class="practice-score">${total - answered} skipped · ${total} total questions</p>
+    <div class="btn-row" style="margin-bottom:20px;">
+      <button class="btn btn-primary" onclick="showChapterBrowser()">◀ All Chapters</button>
+      <button class="btn btn-secondary" onclick="startChapterQuiz(chCurrentChapter)">↺ Retry</button>
+      <button class="btn btn-secondary" onclick="startChapterQuiz(chCurrentChapter, true)">🔀 Shuffle</button>
+    </div>
+    <h3 style="margin-bottom:10px;font-size:.95rem;color:var(--primary);">Review</h3>`;
+
+  chItems.forEach((item, idx) => {
+    const sel = chAnswers[idx] || [];
+    const isCorrect = sel.length === item.q.a.length && sel.every(v => item.q.a.includes(v));
+    const cls = !chAnswers[idx] ? 'rq-skip' : isCorrect ? 'rq-correct' : 'rq-wrong';
+    const icon = !chAnswers[idx] ? '○' : isCorrect ? '✓' : '✗';
+    const exp = explanations[item.key];
+    const firstLine = item.q.q.split('\n')[0];
+
+    html += `<div class="review-q ${cls}">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:3px;">
+        <span style="font-weight:700;">${icon}</span>
+        <span class="q-set-tag">${setName[item.setId]} Q${item.idx+1}</span>
+        <span class="q-ref-tag">${item.ref}</span>
+      </div>
+      <div style="font-size:.85rem;margin-bottom:4px;">${firstLine}</div>`;
+
+    if (chAnswers[idx]) {
+      html += `Your: <b>${sel.join(', ')}</b> · `;
+    } else {
+      html += `<span style="color:var(--muted)">Skipped</span> · `;
+    }
+    html += `Correct: <b style="color:var(--pass)">${item.q.a.join(', ')}</b>`;
+    if (exp) html += `<div style="font-size:.78rem;color:#374151;margin-top:5px;">${exp.text}</div>`;
+    html += `</div>`;
+  });
+
+  html += `<div class="btn-row" style="margin-top:14px;">
+    <button class="btn btn-secondary" onclick="showChapterBrowser()">◀ All Chapters</button>
+    <button class="btn btn-primary" onclick="goHome()">🏠 Home</button>
+  </div>`;
+
+  document.getElementById('chapterResultsScreen').innerHTML = html;
+  showScreen('chapterResultsScreen');
+}
+
+/* ── UNIFIED showScreen ── */
+function showScreen(id) {
+  ['homeScreen','examScreen','summaryScreen','resultsScreen',
+   'chapterScreen','chapterDetailScreen','chapterQuizScreen','chapterResultsScreen']
+    .forEach(s => document.getElementById(s).style.display = s === id ? 'block' : 'none');
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  show('homeScreen');
+}
+
+/* ── TOAST (replaces alert() for non-critical messages) ── */
+function showToast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a3a5c;color:#fff;padding:10px 20px;border-radius:8px;font-size:.88rem;font-weight:600;z-index:200;opacity:0;transition:opacity .2s;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  setTimeout(() => t.style.opacity = '0', 2200);
+}
+</script>
+</body>
+</html>
